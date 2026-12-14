@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/telemetryHistory.schema.json",
+  "title": "TelemetryHistory",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "raw": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["v", "q"],
+            "properties": {
+              "v": { "type": "number" },
+              "q": { "type": "string", "const": "VALID" }
+            }
+          }
+        }
+      }
+    },
+    "hourly": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max", "avg", "count"],
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "avg": { "type": "number" },
+            "count": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state"],
+            "properties": {
+              "state": { "type": "string", "enum": ["MOTION", "CLEAR"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

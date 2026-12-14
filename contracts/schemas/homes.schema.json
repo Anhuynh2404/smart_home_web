@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/homes.schema.json",
+  "title": "HomeProfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["homeId", "name", "timezone", "settings", "createdAt", "schemaVersion"],
+  "properties": {
+    "homeId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["staleSeconds", "commandTtlMs", "ackDeadlineMs", "telemetryIntervalS"],
+      "properties": {
+        "staleSeconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+        "commandTtlMs": { "type": "integer", "minimum": 3000, "maximum": 60000 },
+        "ackDeadlineMs": { "type": "integer", "minimum": 3000, "maximum": 60000 },
+        "telemetryIntervalS": { "type": "integer", "minimum": 2, "maximum": 300 }
+      }
+    },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

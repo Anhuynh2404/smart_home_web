@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/sensors.schema.json",
+  "title": "Sensor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sensorId", "nodeId", "kind", "model", "name", "enabled", "reading", "lastSeen", "updatedAt", "schemaVersion"],
+  "properties": {
+    "sensorId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "nodeId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "kind": { "type": "string", "enum": ["TEMPERATURE", "HUMIDITY", "MOTION"] },
+    "model": { "type": "string", "enum": ["DHT22", "HC-SR501"] },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "unit": { "type": "string", "enum": ["C", "PERCENT"] },
+    "enabled": { "type": "boolean" },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quality"],
+      "properties": {
+        "value": { "type": "number" },
+        "state": { "type": "string", "enum": ["MOTION", "CLEAR"] },
+        "quality": { "type": "string", "enum": ["VALID", "INVALID", "UNKNOWN"] },
+        "measuredAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "lastSeen": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "TEMPERATURE" } } },
+      "then": {
+        "properties": {
+          "unit": { "const": "C" },
+          "reading": { "properties": { "value": { "minimum": -40, "maximum": 80 } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "HUMIDITY" } } },
+      "then": {
+        "properties": {
+          "unit": { "const": "PERCENT" },
+          "reading": { "properties": { "value": { "minimum": 0, "maximum": 100 } } }
+        }
+      }
+    }
+  ]
+}

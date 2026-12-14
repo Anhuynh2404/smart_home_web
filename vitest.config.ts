@@ -1,0 +1,24 @@
+import path from 'node:path';
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+      '@contracts': path.resolve(__dirname, 'contracts'),
+    },
+  },
+  define: {
+    __APP_VERSION__: JSON.stringify('V0.2-dev'),
+    __BUILD_MODE__: JSON.stringify('test'),
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/component/**/*.test.tsx', 'tests/contracts/**/*.test.ts'],
+    css: true,
+  },
+});

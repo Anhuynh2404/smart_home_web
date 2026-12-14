@@ -1,0 +1,21 @@
+# GATE 0 CLOSURE RECORD
+
+- **Date:** 2026-12-14
+- **Baseline Approved:** `V0.1.1-dev` (Phase 0 Website Specification Baseline)
+- **Authorization Source:** User prompt `WEB-PROMPT-01-001`
+- **Pre-Implementation Verification:** `node tools/docs-check/verify-docs.mjs` → **16/16 PASS** (verified on 2026-12-14 before creating any application files).
+- **Approved Architecture Decisions:**
+  - `ADR-001`: **APPROVED** (Firebase as shared backend architecture)
+  - `ADR-003`: **APPROVED** (React, TypeScript strict, Vite, Tailwind CSS, shadcn/ui, Lucide Icons, Recharts, React Router)
+  - `ADR-011`: **APPROVED** (`ADMIN`, `MEMBER`, `VIEWER` roles with backend-enforced authorization)
+  - `ADR-021`: **APPROVED** (`DataProvider` and `FaceServiceProvider` with Mock Data First)
+- **Confirmed Deferred Decisions:**
+  - `ADR-004`: **DEFERRED** (Android development remains deferred; not approved for implementation)
+  - `ADR-020`: **DEFERRED** (FCM web push)
+- **Remaining Unapproved Decisions:** `ADR-002`, `ADR-005`..`ADR-010`, `ADR-012`..`ADR-019` remain `PROPOSED`.
+- **Preserved Limitations:**
+  - `face-edge/SPEC.md` SHA-256 hash comparison remains `UNVERIFIED` (no trusted original checksum; sandbox read-only).
+  - `Smart_Home_AI_Ws/SPEC.md` remains access-denied (classified optional, non-blocking for Phase 1–2).
+  - `face-edge` production modules (`face_service.py`, `enroll.py`, `matcher.py`, `calibrate_threshold.py`, trained weights) remain unavailable; Pi benchmark `throttled=0x50005` unresolved (Phase 5 blocker).
+  - JDK missing & Firebase CLI unverified in sandbox (Phase 3 blocker; non-blocking for Phase 1).
+- **Gate 0 Result (`G0R-AC-001`..`G0R-AC-014` & `G0-AC-001`..`G0-AC-014`):** **CLOSED — PASS** (for Phase 1 authorization).

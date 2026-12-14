@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/notifications.schema.json",
+  "title": "Notification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notificationId", "type", "severity", "titleKey", "bodyKey", "createdAt", "read", "schemaVersion"],
+  "properties": {
+    "notificationId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "type": { "type": "string", "enum": ["SECURITY_ALERT", "UNKNOWN_PERSON", "DEVICE_OFFLINE", "GATEWAY_OFFLINE", "COMMAND_FAILED", "FACE_REQUEST_RESULT", "SYSTEM_WARNING"] },
+    "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+    "titleKey": { "type": "string", "minLength": 1 },
+    "bodyKey": { "type": "string", "minLength": 1 },
+    "params": {
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "refType": { "type": "string" },
+    "refId": { "type": "string" },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "read": { "type": "boolean" },
+    "readAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

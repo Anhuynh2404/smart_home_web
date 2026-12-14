@@ -1,0 +1,148 @@
+{
+  "app": {
+    "brand": "Smart Home IoT",
+    "subtitle": "Trung tâm quản lý",
+    "demoBanner": "CHẾ ĐỘ MÔ PHỎNG — DỮ LIỆU GIẢ LẬP (KHÔNG PHẢI PHẦN CỨNG THẬT)",
+    "demoArtifactBanner": "BẢN DEMO — DỮ LIỆU GIẢ LẬP (KHÔNG PHẢI BẢN PHÁT HÀNH PRODUCTION)",
+    "skipToContent": "Bỏ qua đến nội dung chính",
+    "version": "Phiên bản"
+  },
+  "nav": {
+    "groups": {
+      "monitoring": "Giám sát",
+      "security": "An ninh",
+      "operations": "Vận hành",
+      "system": "Hệ thống"
+    },
+    "overview": "Tổng quan",
+    "devices": "Điều khiển thiết bị",
+    "deviceDetail": "Chi tiết thiết bị",
+    "environment": "Giám sát môi trường",
+    "security": "Trung tâm an ninh",
+    "faces": "Quản lý khuôn mặt",
+    "access": "Lịch sử ra vào",
+    "users": "Quản lý người dùng",
+    "automation": "Tự động hóa",
+    "notifications": "Thông báo",
+    "diagnostics": "Chẩn đoán hệ thống",
+    "logs": "Nhật ký hệ thống",
+    "settings": "Cài đặt",
+    "login": "Đăng nhập",
+    "forgotPassword": "Khôi phục mật khẩu",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "expandSidebar": "Mở rộng thanh bên",
+    "openMenu": "Mở menu điều hướng",
+    "closeMenu": "Đóng menu điều hướng"
+  },
+  "status": {
+    "ONLINE": "Trực tuyến",
+    "OFFLINE": "Ngoại tuyến",
+    "ON": "Đang bật",
+    "OFF": "Đang tắt",
+    "UNKNOWN": "Không xác định",
+    "PENDING": "Đang chờ",
+    "SENT": "Đã gửi",
+    "SUCCESS": "Thành công",
+    "FAILED": "Thất bại",
+    "TIMEOUT": "Không phản hồi",
+    "EXPIRED": "Hết hạn",
+    "STALE": "Dữ liệu cũ",
+    "WARNING": "Cảnh báo",
+    "SYNCED": "Đã đồng bộ",
+    "RUNNING": "Đang chạy",
+    "STOPPED": "Đã dừng",
+    "ERROR": "Lỗi"
+  },
+  "role": {
+    "ADMIN": "Quản trị viên",
+    "MEMBER": "Thành viên",
+    "VIEWER": "Người xem",
+    "mockSelectorLabel": "Vai trò mô phỏng (chỉ UI)"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "device": {
+    "reportedState": "Trạng thái báo cáo",
+    "desiredState": "Trạng thái yêu cầu",
+    "commandStatus": "Trạng thái lệnh",
+    "feedbackMode": "Chế độ phản hồi",
+    "openLoopNote": "Vòng hở (OPEN_LOOP): chỉ xác nhận ngõ ra GPIO/MOSFET, không xác nhận tải điện thực",
+    "loadSenseNote": "Có cảm biến phản hồi tải (LOAD_SENSE)",
+    "lastSeen": "Cập nhật lần cuối",
+    "toggleOn": "Bật",
+    "toggleOff": "Tắt",
+    "readOnlyDoor": "Mở khóa cửa từ xa không được hỗ trợ trong phiên bản MVP.",
+    "viewDetails": "Xem chi tiết"
+  },
+  "sensor": {
+    "invalidReading": "Dữ liệu đo không hợp lệ",
+    "unavailableReading": "Chưa có dữ liệu",
+    "staleWarning": "Dữ liệu cũ (vượt ngưỡng thời gian)",
+    "motionDetected": "Phát hiện chuyển động",
+    "motionClear": "Không có chuyển động",
+    "measuredAt": "Thời điểm đo"
+  },
+  "dashboard": {
+    "title": "Tổng quan hệ thống",
+    "description": "Bảng điều khiển minh họa nền tảng Phase 1 bằng dữ liệu giả lập.",
+    "systemStatus": "Trạng thái hệ thống",
+    "gatewayStatus": "Raspberry Pi Gateway",
+    "esp32Status": "ESP32-C3 Node",
+    "faceServiceStatus": "Dịch vụ nhận diện khuôn mặt",
+    "doorStatus": "Trạng thái cửa (Phần cứng TBD)",
+    "environmentSection": "Cảm biến môi trường",
+    "devicesSection": "Thiết bị điều khiển & cửa",
+    "telemetryChartTitle": "Biểu đồ nhiệt độ & độ ẩm (Dữ liệu mô phỏng)",
+    "recentActivity": "Hoạt động gần đây (Mô phỏng)",
+    "temperature": "Nhiệt độ",
+    "humidity": "Độ ẩm",
+    "simulatedNotice": "Giá trị mô phỏng — không phải số liệu đo thực tế."
+  },
+  "states": {
+    "loading": "Đang tải dữ liệu...",
+    "emptyTitle": "Chưa có dữ liệu",
+    "emptyDescription": "Hiện chưa có bản ghi nào để hiển thị.",
+    "errorTitle": "Không thể tải dữ liệu",
+    "errorDescription": "Đã xảy ra lỗi khi truy xuất dữ liệu. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "offlineTitle": "Đang ngoại tuyến",
+    "offlineDescription": "Kết nối mạng hoặc máy chủ đang gián đoạn. Các nút điều khiển tạm thời bị vô hiệu hóa.",
+    "permissionDeniedTitle": "Không có quyền truy cập",
+    "permissionDeniedDescription": "Vai trò hiện tại không có quyền xem trang này (lưu ý: chỉ kiểm tra UI mô phỏng ở Phase 1).",
+    "backToOverview": "Quay về Tổng quan",
+    "notFoundTitle": "404 — Không tìm thấy trang",
+    "notFoundDescription": "Đường dẫn bạn truy cập không tồn tại trong hệ thống.",
+    "providerUnavailableTitle": "Chưa cấu hình nguồn dữ liệu thực",
+    "providerUnavailableDescription": "Bản dựng production không tự động bật dữ liệu giả lập. Hãy cấu hình FirebaseDataProvider ở Phase 3."
+  },
+  "dialog": {
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "typeToConfirm": "Nhập chính xác tên để xác nhận"
+  },
+  "placeholder": {
+    "phase1Notice": "Khung trang Phase 1 — Chức năng nghiệp vụ đầy đủ sẽ được triển khai ở Phase 2.",
+    "facePrivacy": "Dữ liệu khuôn mặt được xử lý và lưu trữ cục bộ trên Raspberry Pi. Không tải ảnh hay vector đặc trưng lên đám mây."
+  },
+  "auth": {
+    "loginTitle": "Đăng nhập Smart Home IoT",
+    "loginSubtitle": "Giao diện khung xác thực Phase 1 (chưa kết nối Firebase Auth).",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "signIn": "Đăng nhập (Mô phỏng)",
+    "forgotLink": "Quên mật khẩu?",
+    "forgotTitle": "Khôi phục mật khẩu",
+    "forgotSubtitle": "Nhập email để nhận hướng dẫn đặt lại mật khẩu (mô phỏng).",
+    "sendReset": "Gửi yêu cầu",
+    "backToLogin": "Quay lại đăng nhập"
+  }
+}

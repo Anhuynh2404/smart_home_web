@@ -1,0 +1,148 @@
+{
+  "app": {
+    "brand": "Smart Home IoT",
+    "subtitle": "Management Center",
+    "demoBanner": "DEMO MODE — SIMULATED DATA (NOT REAL HARDWARE)",
+    "demoArtifactBanner": "DEMO ARTIFACT — SIMULATED DATA (NOT A PRODUCTION RELEASE)",
+    "skipToContent": "Skip to main content",
+    "version": "Version"
+  },
+  "nav": {
+    "groups": {
+      "monitoring": "Monitoring",
+      "security": "Security",
+      "operations": "Operations",
+      "system": "System"
+    },
+    "overview": "Overview",
+    "devices": "Device Control",
+    "deviceDetail": "Device Details",
+    "environment": "Environmental Monitoring",
+    "security": "Security Center",
+    "faces": "Face Recognition",
+    "access": "Access History",
+    "users": "User Management",
+    "automation": "Automation",
+    "notifications": "Notifications",
+    "diagnostics": "System Diagnostics",
+    "logs": "System Logs",
+    "settings": "Settings",
+    "login": "Login",
+    "forgotPassword": "Password Recovery",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "status": {
+    "ONLINE": "Online",
+    "OFFLINE": "Offline",
+    "ON": "On",
+    "OFF": "Off",
+    "UNKNOWN": "Unknown",
+    "PENDING": "Pending",
+    "SENT": "Sent",
+    "SUCCESS": "Success",
+    "FAILED": "Failed",
+    "TIMEOUT": "No response",
+    "EXPIRED": "Expired",
+    "STALE": "Stale data",
+    "WARNING": "Warning",
+    "SYNCED": "Synced",
+    "RUNNING": "Running",
+    "STOPPED": "Stopped",
+    "ERROR": "Error"
+  },
+  "role": {
+    "ADMIN": "Administrator",
+    "MEMBER": "Member",
+    "VIEWER": "Viewer",
+    "mockSelectorLabel": "Simulated role (UI only)"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "device": {
+    "reportedState": "Reported state",
+    "desiredState": "Desired state",
+    "commandStatus": "Command status",
+    "feedbackMode": "Feedback mode",
+    "openLoopNote": "Open-loop (OPEN_LOOP): confirms GPIO/MOSFET output only, not verified electrical load",
+    "loadSenseNote": "Load feedback sensor present (LOAD_SENSE)",
+    "lastSeen": "Last communication",
+    "toggleOn": "Turn On",
+    "toggleOff": "Turn Off",
+    "readOnlyDoor": "Remote door unlocking is excluded from the MVP.",
+    "viewDetails": "View details"
+  },
+  "sensor": {
+    "invalidReading": "Invalid measurement",
+    "unavailableReading": "Unavailable",
+    "staleWarning": "Stale data (exceeds freshness threshold)",
+    "motionDetected": "Motion detected",
+    "motionClear": "No motion",
+    "measuredAt": "Measured at"
+  },
+  "dashboard": {
+    "title": "System Overview",
+    "description": "Representative Phase 1 foundation dashboard using simulated data.",
+    "systemStatus": "System Status",
+    "gatewayStatus": "Raspberry Pi Gateway",
+    "esp32Status": "ESP32-C3 Node",
+    "faceServiceStatus": "Face Recognition Service",
+    "doorStatus": "Door Status (Hardware TBD)",
+    "environmentSection": "Environmental Sensors",
+    "devicesSection": "Controllable Devices & Door",
+    "telemetryChartTitle": "Temperature & Humidity Trend (Simulated Data)",
+    "recentActivity": "Recent Activity (Simulated)",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "simulatedNotice": "Simulated values — not measured production metrics."
+  },
+  "states": {
+    "loading": "Loading data...",
+    "emptyTitle": "No data available",
+    "emptyDescription": "There are currently no records to display.",
+    "errorTitle": "Unable to load data",
+    "errorDescription": "An error occurred while fetching data. Please try again.",
+    "retry": "Retry",
+    "offlineTitle": "Offline",
+    "offlineDescription": "Network or server connection is interrupted. Device controls are temporarily disabled.",
+    "permissionDeniedTitle": "Access Denied",
+    "permissionDeniedDescription": "Your current role cannot view this page (note: simulated UI guard only in Phase 1).",
+    "backToOverview": "Back to Overview",
+    "notFoundTitle": "404 — Page Not Found",
+    "notFoundDescription": "The requested route does not exist in this application.",
+    "providerUnavailableTitle": "Real Data Provider Not Configured",
+    "providerUnavailableDescription": "Production builds do not silently activate mock data. Configure FirebaseDataProvider in Phase 3."
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "typeToConfirm": "Type the exact name to confirm"
+  },
+  "placeholder": {
+    "phase1Notice": "Phase 1 Page Shell — Full business workflows will be implemented in Phase 2.",
+    "facePrivacy": "Face data is processed and stored locally on the Raspberry Pi. No face images or embeddings are uploaded to the cloud."
+  },
+  "auth": {
+    "loginTitle": "Sign in to Smart Home IoT",
+    "loginSubtitle": "Phase 1 authentication layout shell (Firebase Auth scheduled for Phase 3).",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In (Simulated)",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Password Recovery",
+    "forgotSubtitle": "Enter your email to request a password reset (simulated).",
+    "sendReset": "Send Request",
+    "backToLogin": "Back to Login"
+  }
+}

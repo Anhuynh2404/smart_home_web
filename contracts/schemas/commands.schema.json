@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/commands.schema.json",
+  "title": "Command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["commandId", "deviceId", "action", "params", "status", "source", "issuedBy", "desiredVersion", "issuedAt", "expiresAt", "ackDeadline", "updatedAt", "schemaVersion"],
+  "properties": {
+    "commandId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "deviceId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "action": { "type": "string", "enum": ["SET_POWER"] },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["power"],
+      "properties": {
+        "power": { "type": "string", "enum": ["ON", "OFF"] }
+      }
+    },
+    "status": { "type": "string", "enum": ["PENDING", "SENT", "SUCCESS", "FAILED", "TIMEOUT", "EXPIRED"] },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "DEVICE_BUSY",
+        "INVALID_PARAMS",
+        "HW_FAULT",
+        "UNSUPPORTED",
+        "SUPERSEDED",
+        "CANCELLED",
+        "DEVICE_OFFLINE",
+        "REJECTED_BY_DEVICE",
+        "EXPIRED_AT_NODE"
+      ]
+    },
+    "source": { "type": "string", "enum": ["USER", "AUTOMATION"] },
+    "issuedBy": { "type": "string", "minLength": 1 },
+    "clientRequestId": { "type": "string", "format": "uuid" },
+    "desiredVersion": { "type": "integer", "minimum": 1 },
+    "issuedAt": { "type": "integer", "minimum": 0 },
+    "expiresAt": { "type": "integer", "minimum": 0 },
+    "ackDeadline": { "type": "integer", "minimum": 0 },
+    "sentAt": { "type": "integer", "minimum": 0 },
+    "ackedAt": { "type": "integer", "minimum": 0 },
+    "resultState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "power": { "type": "string", "enum": ["ON", "OFF"] }
+      }
+    },
+    "updatedAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

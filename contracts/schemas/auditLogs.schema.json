@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/auditLogs.schema.json",
+  "title": "AuditLog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["auditId", "ts", "actorUid", "actorRole", "action", "targetType", "targetId", "outcome", "schemaVersion"],
+  "properties": {
+    "auditId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "ts": { "type": "integer", "minimum": 0 },
+    "actorUid": { "type": "string", "minLength": 1 },
+    "actorRole": { "type": "string", "enum": ["ADMIN", "MEMBER", "VIEWER", "GATEWAY", "SYSTEM"] },
+    "action": { "type": "string", "minLength": 1 },
+    "targetType": { "type": "string", "minLength": 1 },
+    "targetId": { "type": "string", "minLength": 1 },
+    "outcome": { "type": "string", "enum": ["SUCCESS", "DENIED", "FAILED"] },
+    "requestId": { "type": "string" },
+    "details": {
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+    },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

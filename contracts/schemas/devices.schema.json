@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/devices.schema.json",
+  "title": "Device",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deviceId", "type", "name", "nodeId", "controllable", "hardwareStatus", "reportedState", "connection", "lastSeen", "updatedAt", "schemaVersion"],
+  "properties": {
+    "deviceId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "type": { "type": "string", "enum": ["LAMP", "FAN", "DOOR_LOCK"] },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "nodeId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "controllable": { "type": "boolean" },
+    "hardwareStatus": { "type": "string", "enum": ["CONFIRMED", "TBD"] },
+    "desiredState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "power": { "type": "string", "enum": ["ON", "OFF"] },
+        "version": { "type": "integer", "minimum": 1 },
+        "commandId": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "updatedAt": { "type": "integer", "minimum": 0 },
+        "requestedBy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reportedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feedbackMode"],
+      "properties": {
+        "power": { "type": "string", "enum": ["ON", "OFF", "UNKNOWN"] },
+        "lock": { "type": "string", "enum": ["LOCKED", "UNLOCKED", "UNKNOWN"] },
+        "position": { "type": "string", "enum": ["CLOSED", "OPEN", "UNKNOWN"] },
+        "ackCommandId": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "ackVersion": { "type": "integer", "minimum": 0 },
+        "feedbackMode": { "type": "string", "enum": ["OPEN_LOOP", "LOAD_SENSE"] },
+        "reportedAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "connection": { "type": "string", "enum": ["ONLINE", "OFFLINE", "UNKNOWN"] },
+    "pendingCommandId": { "type": "string", "minLength": 10, "maxLength": 40 },
+    "lastSeen": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "DOOR_LOCK" } } },
+      "then": { "properties": { "controllable": { "const": false } } }
+    }
+  ]
+}

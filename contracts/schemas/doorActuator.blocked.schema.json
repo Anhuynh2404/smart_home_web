@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/doorActuator.blocked.schema.json",
+  "title": "DoorActuatorContract_BLOCKED",
+  "description": "BLOCKED provisional contract placeholder. Hardware actuator (ADR-005) and physical door/lock feedback (ADR-006) are TBD. Remote door unlocking is strictly excluded from MVP (SYS-FR-017, SEC-007). Do NOT use for production actuation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractStatus", "reason"],
+  "properties": {
+    "contractStatus": { "type": "string", "const": "BLOCKED" },
+    "reason": { "type": "string", "minLength": 1 },
+    "blockedByAdrs": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["ADR-005", "ADR-006", "ADR-013"] }
+    }
+  }
+}

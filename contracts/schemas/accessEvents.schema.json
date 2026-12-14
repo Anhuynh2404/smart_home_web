@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/accessEvents.schema.json",
+  "title": "AccessEvent",
+  "description": "Records 5 independent facts: recognition, authorization, actuator, physical door position, physical lock state (SYS-FR-009).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "ts", "gatewayId", "recognition", "authorization", "actuator", "doorState", "schemaVersion"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "ts": { "type": "integer", "minimum": 0 },
+    "gatewayId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "faceUserId": { "type": "string", "pattern": "^fu_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "recognition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "reason"],
+      "properties": {
+        "result": { "type": "string", "enum": ["ACCEPTED", "REJECTED"] },
+        "reason": { "type": "string", "enum": ["ok", "below_threshold", "low_margin", "inactive", "expired", "low_quality", "cooldown"] },
+        "score": { "type": "number" },
+        "margin": { "type": "number" },
+        "latencyMs": { "type": "integer", "minimum": 0 },
+        "modelVersion": { "type": "string" }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "reason"],
+      "properties": {
+        "result": { "type": "string", "enum": ["GRANTED", "DENIED", "NOT_EVALUATED"] },
+        "reason": { "type": "string", "enum": ["OK", "USER_INACTIVE", "RECOGNITION_REJECTED", "CONTROLLER_DISABLED", "FAIL_CLOSED"] }
+      }
+    },
+    "actuator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "result": { "type": "string", "enum": ["NOT_ATTEMPTED", "COMMANDED", "ACKED", "FAILED", "TIMEOUT", "UNAVAILABLE"] },
+        "updatedAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "doorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lock", "position"],
+      "properties": {
+        "lock": { "type": "string", "enum": ["LOCKED", "UNLOCKED", "UNKNOWN"] },
+        "position": { "type": "string", "enum": ["CLOSED", "OPEN", "UNKNOWN"] },
+        "observedAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

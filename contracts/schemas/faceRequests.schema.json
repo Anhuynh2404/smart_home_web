@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/faceRequests.schema.json",
+  "title": "FaceRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "type", "faceUserId", "status", "requestedBy", "createdAt", "expiresAt", "schemaVersion"],
+  "properties": {
+    "requestId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "type": { "type": "string", "enum": ["ENROLL", "SET_ACTIVE", "DELETE"] },
+    "faceUserId": { "type": "string", "pattern": "^fu_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "active": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["QUEUED", "AWAITING_SUBJECT", "IN_PROGRESS", "COMPLETED", "FAILED", "CANCELLED", "EXPIRED"] },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": { "type": "string", "enum": ["LOOK_STRAIGHT", "TURN_LEFT", "TURN_RIGHT", "LOOK_UP", "LOOK_DOWN"] },
+        "collected": { "type": "integer", "minimum": 0 },
+        "target": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "failureReason": {
+      "type": "string",
+      "enum": ["LOW_QUALITY", "DUPLICATE_SUSPECTED", "CAPACITY", "TIMEOUT", "CANCELLED", "FACESERVICE_UNAVAILABLE", "VERIFY_FAILED"]
+    },
+    "requestedBy": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "expiresAt": { "type": "integer", "minimum": 0 },
+    "completedAt": { "type": "integer", "minimum": 0 },
+    "confirmedBy": { "type": "string", "enum": ["GATEWAY"] },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

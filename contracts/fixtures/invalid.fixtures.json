@@ -1,0 +1,131 @@
+{
+  "biometricForbiddenInFaceUser": {
+    "schema": "faceUsers",
+    "payload": {
+      "faceUserId": "fu_01JABCDEFGHJKMNPQRSTVWXY00",
+      "displayName": "Nguyen An",
+      "status": "ACTIVE",
+      "consentRecordedAt": 1765590000000,
+      "consentRecordedBy": "u_admin_01",
+      "createdAt": 1765589000000,
+      "updatedAt": 1765591000000,
+      "schemaVersion": 1,
+      "embedding": [0.1, 0.2, 0.3]
+    }
+  },
+  "biometricImageInAccessEvent": {
+    "schema": "accessEvents",
+    "payload": {
+      "eventId": "3f2b8a52-7f2e-4a56-9d0f-1b8d3c4a5e61",
+      "ts": 1765600100000,
+      "gatewayId": "gw-01",
+      "recognition": { "result": "REJECTED", "reason": "below_threshold" },
+      "authorization": { "result": "DENIED", "reason": "RECOGNITION_REJECTED" },
+      "actuator": { "result": "NOT_ATTEMPTED" },
+      "doorState": { "lock": "UNKNOWN", "position": "UNKNOWN" },
+      "schemaVersion": 1,
+      "image": "base64-forbidden"
+    }
+  },
+  "remoteUnlockCommandForbidden": {
+    "schema": "commands",
+    "payload": {
+      "commandId": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "deviceId": "door-01",
+      "action": "UNLOCK",
+      "params": { "power": "ON" },
+      "status": "PENDING",
+      "source": "USER",
+      "issuedBy": "u_admin_01",
+      "desiredVersion": 1,
+      "issuedAt": 1765599985000,
+      "expiresAt": 1765600000000,
+      "ackDeadline": 1765599995000,
+      "updatedAt": 1765599985000,
+      "schemaVersion": 1
+    }
+  },
+  "controllableDoorForbidden": {
+    "schema": "devices",
+    "payload": {
+      "deviceId": "door-01",
+      "type": "DOOR_LOCK",
+      "name": "Front Door",
+      "nodeId": "node-door-tbd",
+      "controllable": true,
+      "hardwareStatus": "TBD",
+      "reportedState": { "lock": "UNKNOWN", "position": "UNKNOWN", "feedbackMode": "OPEN_LOOP" },
+      "connection": "UNKNOWN",
+      "lastSeen": 0,
+      "updatedAt": 1765599000000,
+      "schemaVersion": 1
+    }
+  },
+  "temperatureOutOfRange": {
+    "schema": "sensors",
+    "payload": {
+      "sensorId": "sensor-temp-01",
+      "nodeId": "node-esp32c3-01",
+      "kind": "TEMPERATURE",
+      "model": "DHT22",
+      "name": "Living Room Temp",
+      "unit": "C",
+      "enabled": true,
+      "reading": { "value": 150, "quality": "VALID", "measuredAt": 1765600000000 },
+      "lastSeen": 1765600000000,
+      "updatedAt": 1765600000000,
+      "schemaVersion": 1
+    }
+  },
+  "unsupportedSchemaVersion": {
+    "schema": "users",
+    "payload": {
+      "uid": "u_admin_01",
+      "displayName": "Nguyen An",
+      "email": "an@example.com",
+      "locale": "vi",
+      "theme": "system",
+      "homeId": "home-01",
+      "createdAt": 1765599000000,
+      "schemaVersion": 99
+    }
+  },
+  "invalidRoleEnum": {
+    "schema": "members",
+    "payload": {
+      "uid": "u_1",
+      "role": "SUPERUSER",
+      "status": "ACTIVE",
+      "createdAt": 1765599000000,
+      "updatedAt": 1765599000000,
+      "schemaVersion": 1
+    }
+  },
+  "automationDoorActionForbidden": {
+    "schema": "automation",
+    "payload": {
+      "ruleId": "01JABCDEFGHJKMNPQRSTVWXY22",
+      "name": "Forbidden unlock rule",
+      "enabled": false,
+      "trigger": { "type": "MOTION_DETECTED", "sensorId": "sensor-pir-01" },
+      "action": { "type": "DEVICE_COMMAND", "deviceId": "door-01", "power": "ON" },
+      "priority": 50,
+      "cooldownSeconds": 300,
+      "manualOverrideSeconds": 600,
+      "offlinePolicy": "GATEWAY",
+      "createdBy": "u_admin_01",
+      "updatedAt": 1765599000000,
+      "schemaVersion": 1
+    }
+  },
+  "missingRequiredFieldInCommand": {
+    "schema": "commands",
+    "payload": {
+      "commandId": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "deviceId": "lamp-01",
+      "action": "SET_POWER",
+      "status": "PENDING",
+      "schemaVersion": 1
+    }
+  }
+}

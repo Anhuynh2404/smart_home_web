@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/system.schema.json",
+  "title": "SystemDiagnostics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gateway", "faceService", "nodes"],
+  "properties": {
+    "gateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gatewayId", "status", "lastSeen", "updatedAt", "schemaVersion"],
+      "properties": {
+        "gatewayId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+        "status": { "type": "string", "enum": ["ONLINE", "OFFLINE", "UNKNOWN"] },
+        "lastSeen": { "type": "integer", "minimum": 0 },
+        "updatedAt": { "type": "integer", "minimum": 0 },
+        "version": { "type": "string" },
+        "mqttBrokerUp": { "type": "boolean" },
+        "cpuTempC": { "type": "number", "minimum": -20, "maximum": 120 },
+        "memUsedMb": { "type": "number", "minimum": 0 },
+        "memTotalMb": { "type": "number", "minimum": 0 },
+        "throttledFlags": { "type": "string", "pattern": "^0x[0-9a-fA-F]+$" },
+        "eventQueueDepth": { "type": "integer", "minimum": 0 },
+        "schemaVersion": { "type": "integer", "const": 1 }
+      }
+    },
+    "faceService": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "updatedAt", "schemaVersion"],
+      "properties": {
+        "state": { "type": "string", "enum": ["RUNNING", "STOPPED", "ERROR", "UNKNOWN"] },
+        "modelVersion": { "type": "string" },
+        "lastDecisionAt": { "type": "integer", "minimum": 0 },
+        "lastLatencyMs": { "type": "integer", "minimum": 0 },
+        "activeUsers": { "type": "integer", "minimum": 0 },
+        "updatedAt": { "type": "integer", "minimum": 0 },
+        "schemaVersion": { "type": "integer", "const": 1 }
+      }
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nodeId", "type", "status", "lastSeen", "updatedAt", "schemaVersion"],
+        "properties": {
+          "nodeId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+          "type": { "type": "string", "enum": ["ESP32C3"] },
+          "status": { "type": "string", "enum": ["ONLINE", "OFFLINE", "UNKNOWN"] },
+          "lastSeen": { "type": "integer", "minimum": 0 },
+          "fwVersion": { "type": "string" },
+          "rssiDbm": { "type": "number", "minimum": -120, "maximum": 0 },
+          "updatedAt": { "type": "integer", "minimum": 0 },
+          "schemaVersion": { "type": "integer", "const": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --fg-primary: #0f172a;
+  --fg-secondary: #475569;
+  --fg-muted: #64748b;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #0d9488;
+  --primary-fg: #ffffff;
+  --accent: #f0fdfa;
+  --accent-fg: #115e59;
+
+  --semantic-success: #15803d;
+  --semantic-success-bg: #dcfce7;
+  --semantic-warning: #b45309;
+  --semantic-warning-bg: #fef3c7;
+  --semantic-danger: #b91c1c;
+  --semantic-danger-bg: #fee2e2;
+  --semantic-info: #1d4ed8;
+  --semantic-info-bg: #dbeafe;
+  --semantic-neutral: #475569;
+  --semantic-neutral-bg: #f1f5f9;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-floating: 0 4px 12px rgba(15, 23, 42, 0.1);
+  --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.18);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+}
+
+.dark {
+  --bg-canvas: #0b1220;
+  --bg-surface: #111a2c;
+  --bg-muted: #172238;
+  --bg-elevated: #1e293b;
+  --fg-primary: #f1f5f9;
+  --fg-secondary: #94a3b8;
+  --fg-muted: #94a3b8;
+  --border-default: #26324a;
+  --border-strong: #334155;
+  --primary: #2dd4bf;
+  --primary-fg: #042f2e;
+  --accent: #134e4a;
+  --accent-fg: #ccfbf1;
+
+  --semantic-success: #4ade80;
+  --semantic-success-bg: rgba(20, 83, 45, 0.35);
+  --semantic-warning: #fbbf24;
+  --semantic-warning-bg: rgba(120, 53, 15, 0.35);
+  --semantic-danger: #f87171;
+  --semantic-danger-bg: rgba(127, 29, 29, 0.35);
+  --semantic-info: #60a5fa;
+  --semantic-info-bg: rgba(30, 58, 138, 0.35);
+  --semantic-neutral: #94a3b8;
+  --semantic-neutral-bg: #1e293b;
+
+  --shadow-card: none;
+  --shadow-floating: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

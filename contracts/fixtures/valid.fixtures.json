@@ -1,0 +1,264 @@
+{
+  "users": {
+    "uid": "u_admin_01",
+    "displayName": "Nguyen An",
+    "email": "an@example.com",
+    "locale": "vi",
+    "theme": "system",
+    "homeId": "home-01",
+    "createdAt": 1765599000000,
+    "schemaVersion": 1
+  },
+  "homes": {
+    "homeId": "home-01",
+    "name": "My Smart Home",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "settings": {
+      "staleSeconds": 30,
+      "commandTtlMs": 15000,
+      "ackDeadlineMs": 10000,
+      "telemetryIntervalS": 10
+    },
+    "createdAt": 1765599000000,
+    "schemaVersion": 1
+  },
+  "members": {
+    "uid": "u_admin_01",
+    "role": "ADMIN",
+    "status": "ACTIVE",
+    "createdAt": 1765599000000,
+    "updatedAt": 1765599000000,
+    "schemaVersion": 1
+  },
+  "system": {
+    "gateway": {
+      "gatewayId": "gw-01",
+      "status": "ONLINE",
+      "lastSeen": 1765600010000,
+      "updatedAt": 1765600010000,
+      "version": "0.2.0-sim",
+      "mqttBrokerUp": true,
+      "cpuTempC": 49.2,
+      "memUsedMb": 380,
+      "memTotalMb": 920,
+      "throttledFlags": "0x0",
+      "eventQueueDepth": 0,
+      "schemaVersion": 1
+    },
+    "faceService": {
+      "state": "RUNNING",
+      "modelVersion": "sim-untrained-v0",
+      "lastDecisionAt": 1765600005000,
+      "lastLatencyMs": 420,
+      "activeUsers": 3,
+      "updatedAt": 1765600010000,
+      "schemaVersion": 1
+    },
+    "nodes": {
+      "node-esp32c3-01": {
+        "nodeId": "node-esp32c3-01",
+        "type": "ESP32C3",
+        "status": "ONLINE",
+        "lastSeen": 1765600008000,
+        "fwVersion": "0.0.0-sim",
+        "rssiDbm": -58,
+        "updatedAt": 1765600008000,
+        "schemaVersion": 1
+      }
+    }
+  },
+  "sensors": {
+    "sensorId": "sensor-temp-01",
+    "nodeId": "node-esp32c3-01",
+    "kind": "TEMPERATURE",
+    "model": "DHT22",
+    "name": "Living Room Temperature",
+    "unit": "C",
+    "enabled": true,
+    "reading": {
+      "value": 27.4,
+      "quality": "VALID",
+      "measuredAt": 1765600000000
+    },
+    "lastSeen": 1765600000000,
+    "updatedAt": 1765600000000,
+    "schemaVersion": 1
+  },
+  "devices": {
+    "deviceId": "lamp-01",
+    "type": "LAMP",
+    "name": "Living Room 12V Lamp",
+    "nodeId": "node-esp32c3-01",
+    "controllable": true,
+    "hardwareStatus": "CONFIRMED",
+    "desiredState": {
+      "power": "ON",
+      "version": 42,
+      "commandId": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "updatedAt": 1765599985000,
+      "requestedBy": "u_admin_01"
+    },
+    "reportedState": {
+      "power": "OFF",
+      "ackCommandId": "01JABCDEFGHJKMNPQRSTVWXYY9",
+      "ackVersion": 41,
+      "feedbackMode": "OPEN_LOOP",
+      "reportedAt": 1765599900000
+    },
+    "connection": "ONLINE",
+    "pendingCommandId": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "lastSeen": 1765599990000,
+    "updatedAt": 1765599985000,
+    "schemaVersion": 1
+  },
+  "commands": {
+    "commandId": "01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "deviceId": "lamp-01",
+    "action": "SET_POWER",
+    "params": { "power": "ON" },
+    "status": "SENT",
+    "source": "USER",
+    "issuedBy": "u_admin_01",
+    "clientRequestId": "6f1c2b1e-4c1c-4e0f-9a7b-3f0e8f2d1a11",
+    "desiredVersion": 42,
+    "issuedAt": 1765599985000,
+    "expiresAt": 1765600000000,
+    "ackDeadline": 1765599995000,
+    "sentAt": 1765599985400,
+    "updatedAt": 1765599985400,
+    "schemaVersion": 1
+  },
+  "faceUsers": {
+    "faceUserId": "fu_01JABCDEFGHJKMNPQRSTVWXY00",
+    "displayName": "Nguyen An",
+    "status": "ACTIVE",
+    "sampleCount": 7,
+    "modelVersion": "sim-untrained-v0",
+    "consentRecordedAt": 1765590000000,
+    "consentRecordedBy": "u_admin_01",
+    "enrolledAt": 1765591000000,
+    "createdAt": 1765589000000,
+    "updatedAt": 1765591000000,
+    "schemaVersion": 1
+  },
+  "faceRequests": {
+    "requestId": "01JABCDEFGHJKMNPQRSTVWXY11",
+    "type": "ENROLL",
+    "faceUserId": "fu_01JABCDEFGHJKMNPQRSTVWXY00",
+    "status": "IN_PROGRESS",
+    "requestedBy": "u_admin_01",
+    "createdAt": 1765589000000,
+    "expiresAt": 1765589300000,
+    "schemaVersion": 1
+  },
+  "accessEvents": {
+    "eventId": "3f2b8a52-7f2e-4a56-9d0f-1b8d3c4a5e61",
+    "ts": 1765600100000,
+    "gatewayId": "gw-01",
+    "faceUserId": "fu_01JABCDEFGHJKMNPQRSTVWXY00",
+    "recognition": {
+      "result": "ACCEPTED",
+      "reason": "ok",
+      "score": 0.71,
+      "margin": 0.18,
+      "latencyMs": 420,
+      "modelVersion": "sim-untrained-v0"
+    },
+    "authorization": {
+      "result": "GRANTED",
+      "reason": "OK"
+    },
+    "actuator": {
+      "result": "UNAVAILABLE"
+    },
+    "doorState": {
+      "lock": "UNKNOWN",
+      "position": "UNKNOWN"
+    },
+    "schemaVersion": 1
+  },
+  "automation": {
+    "ruleId": "01JABCDEFGHJKMNPQRSTVWXY22",
+    "name": "Fan on when hot",
+    "enabled": false,
+    "trigger": {
+      "type": "TEMPERATURE_ABOVE",
+      "sensorId": "sensor-temp-01",
+      "threshold": 30
+    },
+    "action": {
+      "type": "DEVICE_COMMAND",
+      "deviceId": "fan-01",
+      "power": "ON"
+    },
+    "priority": 50,
+    "cooldownSeconds": 300,
+    "manualOverrideSeconds": 600,
+    "offlinePolicy": "GATEWAY",
+    "createdBy": "u_admin_01",
+    "updatedAt": 1765599000000,
+    "schemaVersion": 1
+  },
+  "telemetryHistory": {
+    "raw": {
+      "sensor-temp-01": {
+        "2026121408": {
+          "1765600000000": { "v": 27.4, "q": "VALID" }
+        }
+      }
+    },
+    "hourly": {
+      "sensor-temp-01": {
+        "2026121407": { "min": 26.8, "max": 27.9, "avg": 27.3, "count": 60 }
+      }
+    },
+    "motion": {
+      "sensor-pir-01": {
+        "2026121408": {
+          "1765600050000": { "state": "MOTION" }
+        }
+      }
+    }
+  },
+  "notifications": {
+    "notificationId": "01JABCDEFGHJKMNPQRSTVWXY33",
+    "type": "UNKNOWN_PERSON",
+    "severity": "WARNING",
+    "titleKey": "notifications.unknownPerson.title",
+    "bodyKey": "notifications.unknownPerson.body",
+    "params": { "count": 3 },
+    "refType": "accessEvent",
+    "refId": "3f2b8a52-7f2e-4a56-9d0f-1b8d3c4a5e61",
+    "createdAt": 1765600110000,
+    "read": false,
+    "schemaVersion": 1
+  },
+  "auditLogs": {
+    "auditId": "01JABCDEFGHJKMNPQRSTVWXY44",
+    "ts": 1765600120000,
+    "actorUid": "u_admin_01",
+    "actorRole": "ADMIN",
+    "action": "FACE_ENROLL_REQUESTED",
+    "targetType": "faceUser",
+    "targetId": "fu_01JABCDEFGHJKMNPQRSTVWXY00",
+    "outcome": "SUCCESS",
+    "requestId": "6f1c2b1e-4c1c-4e0f-9a7b-3f0e8f2d1a11",
+    "schemaVersion": 1
+  },
+  "systemEvents": {
+    "eventId": "01JABCDEFGHJKMNPQRSTVWXY55",
+    "ts": 1765600130000,
+    "level": "WARNING",
+    "source": "GATEWAY",
+    "category": "CONNECTION",
+    "code": "NODE_OFFLINE",
+    "messageKey": "events.nodeOffline",
+    "params": { "nodeId": "node-esp32c3-01" },
+    "schemaVersion": 1
+  },
+  "doorActuator": {
+    "contractStatus": "BLOCKED",
+    "reason": "Door lock actuator hardware (ADR-005) and physical door/lock feedback (ADR-006) are TBD.",
+    "blockedByAdrs": ["ADR-005", "ADR-006", "ADR-013"]
+  }
+}

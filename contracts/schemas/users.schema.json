@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/users.schema.json",
+  "title": "User",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uid", "displayName", "email", "locale", "theme", "homeId", "createdAt", "schemaVersion"],
+  "properties": {
+    "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "email": { "type": "string", "format": "email" },
+    "locale": { "type": "string", "enum": ["vi", "en"] },
+    "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+    "homeId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

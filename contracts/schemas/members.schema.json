@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smarthome.local/contracts/schemas/members.schema.json",
+  "title": "Member",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uid", "role", "status", "createdAt", "updatedAt", "schemaVersion"],
+  "properties": {
+    "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "role": { "type": "string", "enum": ["ADMIN", "MEMBER", "VIEWER"] },
+    "status": { "type": "string", "enum": ["ACTIVE", "DISABLED", "INVITED"] },
+    "invitedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "integer", "minimum": 0 },
+    "lastLoginAt": { "type": "integer", "minimum": 0 },
+    "schemaVersion": { "type": "integer", "const": 1 }
+  }
+}

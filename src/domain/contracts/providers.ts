@@ -62,9 +62,38 @@ export interface SimulatedMemberView {
   email: string;
 }
 
+/** Provider-independent reactive data snapshot consumed by business pages */
+export interface AppDataSnapshot {
+  nowMs: number;
+  home: HomeProfile;
+  user: UserProfile;
+  member: MemberRecord;
+  devices: DeviceEntity[];
+  sensors: SensorEntity[];
+  telemetrySeries: TelemetryPoint[];
+  commands: CommandEntity[];
+  diagnostics: SystemDiagnostics;
+  notifications: NotificationEntity[];
+  automations: AutomationRuleEntity[];
+  members: SimulatedMemberView[];
+  auditLogs: AuditLogEntity[];
+  systemEvents: SystemEventEntity[];
+}
+
+/** Provider-independent reactive facial-recognition metadata snapshot */
+export interface FaceDataSnapshot {
+  faceUsers: FaceUserEntity[];
+  faceRequests: FaceRequestEntity[];
+  accessEvents: AccessEventEntity[];
+  faceService: FaceServiceDiagnostics;
+  cooldownActive: boolean;
+}
+
 export interface DataProvider {
   readonly mode: ProviderMode;
   readonly isSimulated: boolean;
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): AppDataSnapshot;
   getHomeProfile(): Promise<HomeProfile>;
   getCurrentUser(): Promise<{ profile: UserProfile; member: MemberRecord }>;
   getDevices(): Promise<DeviceEntity[]>;
@@ -80,14 +109,34 @@ export interface DataProvider {
   }): Promise<CommandEntity>;
   getSystemDiagnostics(): Promise<SystemDiagnostics>;
   getNotifications(): Promise<NotificationEntity[]>;
+  markNotificationRead(notificationId: string): Promise<void>;
+  markAllNotificationsRead(): Promise<void>;
   getAutomations(): Promise<AutomationRuleEntity[]>;
+  upsertAutomation(
+    rule: Omit<AutomationRuleEntity, 'ruleId' | 'createdBy' | 'updatedAt' | 'schemaVersion'> & {
+      ruleId?: string;
+    },
+    actorRole: UserRole
+  ): Promise<void>;
+  deleteAutomation(ruleId: string, actorRole: UserRole): Promise<void>;
   getMembers(): Promise<MemberRecord[]>;
+  upsertMember(input: {
+    uid?: string;
+    displayName: string;
+    email: string;
+    role: UserRole;
+    actorRole: UserRole;
+  }): Promise<void>;
+  toggleMemberStatus(uid: string, actorRole: UserRole): Promise<void>;
+  updateUserProfile(displayName: string): Promise<void>;
   getAuditLogs(): Promise<AuditLogEntity[]>;
   getSystemEvents(): Promise<SystemEventEntity[]>;
 }
 
 export interface FaceServiceProvider {
   readonly isSimulated: boolean;
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): FaceDataSnapshot;
   getFaceUsers(): Promise<FaceUserEntity[]>;
   getFaceRequests(): Promise<FaceRequestEntity[]>;
   getAccessEvents(): Promise<AccessEventEntity[]>;
@@ -108,4 +157,26 @@ export interface FaceServiceProvider {
     confirmName: string;
     actorRole?: UserRole;
   }): Promise<FaceRequestEntity>;
+}
+
+/**
+ * Strictly dev/demo-only simulation controller.
+ * Null in production builds; never required for normal business operations.
+ */
+export interface DemoSimulationController {
+  getScenario(): SimulationScenario;
+  getSimulatedLatencyMs(): number;
+  setScenario(scenario: SimulationScenario): void;
+  setSimulatedLatency(ms: number): void;
+  reset(): void;
+  simulateSensorSample(tempC: number, humidityPct: number, motion: 'MOTION' | 'CLEAR'): void;
+  triggerSimulatedRecognition(accepted: boolean): AccessEventEntity;
+  simulateAutomationRun(ruleId: string, actorRole: UserRole): void;
+  sendScenarioCommand(input: {
+    deviceId: string;
+    power: PowerState;
+    clientRequestId: string;
+    actorRole: UserRole;
+    overrideScenario: SimulationScenario;
+  }): CommandEntity;
 }

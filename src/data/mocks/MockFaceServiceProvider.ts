@@ -1,108 +1,93 @@
-import type { FaceServiceProvider, MockScenarioId } from '@/domain/contracts/providers';
+import type {
+  FaceDataSnapshot,
+  FaceServiceProvider,
+  MockScenarioId,
+} from '@/domain/contracts/providers';
 import type {
   AccessEventEntity,
   FaceRequestEntity,
   FaceServiceDiagnostics,
   FaceUserEntity,
+  UserRole,
 } from '@/domain/entities';
-import { buildMockDataset, MOCK_NOW_MS, type MockDataset } from '@/data/mocks/scenarios';
+import { MockSimulationEngine } from '@/data/mocks/simulationEngine';
 
 /**
- * Simulated FaceServiceProvider for Phase 1 & Phase 2 UI development.
- * Never performs facial recognition, never accesses camera hardware,
- * and never fabricates unsupported FaceService progress callbacks.
+ * Isolated MockFaceServiceProvider implementing the provider-independent FaceServiceProvider contract.
+ * Never accesses camera hardware, never processes facial images, never fabricates pose callbacks.
  */
 export class MockFaceServiceProvider implements FaceServiceProvider {
   public readonly isSimulated = true;
-  private dataset: MockDataset;
+  private readonly engine: MockSimulationEngine;
+  private cachedSnapshot: FaceDataSnapshot | null = null;
+  private cachedRef: unknown = null;
 
-  constructor(scenario: MockScenarioId = 'normal-online') {
-    this.dataset = buildMockDataset(scenario);
+  constructor(engineOrScenario: MockSimulationEngine | MockScenarioId = 'normal-online') {
+    this.engine =
+      typeof engineOrScenario === 'string'
+        ? new MockSimulationEngine(
+            engineOrScenario === 'face-enroll-failed' ? 'ENROLLMENT_FAILURE' : 'NORMAL'
+          )
+        : engineOrScenario;
   }
 
-  public setScenario(scenario: MockScenarioId): void {
-    this.dataset = buildMockDataset(scenario);
+  subscribe(listener: () => void): () => void {
+    return this.engine.subscribe(listener);
+  }
+
+  getSnapshot(): FaceDataSnapshot {
+    const snap = this.engine.getSnapshot();
+    if (this.cachedRef !== snap || !this.cachedSnapshot) {
+      this.cachedRef = snap;
+      this.cachedSnapshot = {
+        faceUsers: snap.faceUsers,
+        faceRequests: snap.faceRequests,
+        accessEvents: snap.accessEvents,
+        faceService: snap.diagnostics.faceService,
+        cooldownActive: snap.cooldownActive,
+      };
+    }
+    return this.cachedSnapshot;
   }
 
   async getFaceUsers(): Promise<FaceUserEntity[]> {
-    return structuredClone(this.dataset.faceUsers);
+    return structuredClone(this.engine.getSnapshot().faceUsers);
   }
 
   async getFaceRequests(): Promise<FaceRequestEntity[]> {
-    return structuredClone(this.dataset.faceRequests);
+    return structuredClone(this.engine.getSnapshot().faceRequests);
   }
 
   async getAccessEvents(): Promise<AccessEventEntity[]> {
-    return structuredClone(this.dataset.accessEvents);
+    return structuredClone(this.engine.getSnapshot().accessEvents);
   }
 
   async getFaceServiceDiagnostics(): Promise<FaceServiceDiagnostics> {
-    return structuredClone(this.dataset.diagnostics.faceService);
+    return structuredClone(this.engine.getSnapshot().diagnostics.faceService);
   }
 
   async requestEnrollment(input: {
     displayName: string;
     consentConfirmed: boolean;
     linkedUid?: string;
+    actorRole?: UserRole;
   }): Promise<FaceRequestEntity> {
-    if (!input.consentConfirmed) {
-      throw new Error('CONSENT_REQUIRED');
-    }
-    const now = MOCK_NOW_MS;
-    const req: FaceRequestEntity = {
-      requestId: '01JABCDEFGHJKMNPQRSTVWXY99',
-      type: 'ENROLL',
-      faceUserId: 'fu_01JABCDEFGHJKMNPQRSTVWXY99',
-      status: 'QUEUED',
-      requestedBy: this.dataset.user.uid,
-      createdAt: now,
-      expiresAt: now + 300_000,
-      schemaVersion: 1,
-    };
-    this.dataset.faceRequests.unshift(req);
-    return structuredClone(req);
+    return this.engine.requestFaceEnrollment(input);
   }
 
   async requestActivation(input: {
     faceUserId: string;
     active: boolean;
+    actorRole?: UserRole;
   }): Promise<FaceRequestEntity> {
-    const now = MOCK_NOW_MS;
-    const req: FaceRequestEntity = {
-      requestId: '01JABCDEFGHJKMNPQRSTVWXY98',
-      type: 'SET_ACTIVE',
-      faceUserId: input.faceUserId,
-      active: input.active,
-      status: 'QUEUED',
-      requestedBy: this.dataset.user.uid,
-      createdAt: now,
-      expiresAt: now + 300_000,
-      schemaVersion: 1,
-    };
-    this.dataset.faceRequests.unshift(req);
-    return structuredClone(req);
+    return this.engine.requestFaceActivation(input);
   }
 
   async requestDeletion(input: {
     faceUserId: string;
     confirmName: string;
+    actorRole?: UserRole;
   }): Promise<FaceRequestEntity> {
-    const user = this.dataset.faceUsers.find((u) => u.faceUserId === input.faceUserId);
-    if (!user || user.displayName !== input.confirmName) {
-      throw new Error('INVALID_ARGUMENT');
-    }
-    const now = MOCK_NOW_MS;
-    const req: FaceRequestEntity = {
-      requestId: '01JABCDEFGHJKMNPQRSTVWXY97',
-      type: 'DELETE',
-      faceUserId: input.faceUserId,
-      status: 'QUEUED',
-      requestedBy: this.dataset.user.uid,
-      createdAt: now,
-      expiresAt: now + 300_000,
-      schemaVersion: 1,
-    };
-    this.dataset.faceRequests.unshift(req);
-    return structuredClone(req);
+    return this.engine.requestFaceDeletion(input);
   }
 }

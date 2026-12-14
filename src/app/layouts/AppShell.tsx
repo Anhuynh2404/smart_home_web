@@ -200,7 +200,7 @@ export function AppShell() {
 
   return (
     <Tooltip.Provider>
-      <div className="flex h-screen w-full overflow-hidden bg-canvas text-foreground">
+      <div className="flex h-dvh w-full overflow-hidden bg-canvas text-foreground">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-xs font-semibold focus:text-primary-foreground"
@@ -213,7 +213,7 @@ export function AppShell() {
           data-testid="desktop-sidebar"
           data-collapsed={collapsed ? 'true' : 'false'}
           className={cn(
-            'hidden h-screen shrink-0 flex-col border-r border-gray-100 bg-white transition-all duration-200 ease-out dark:border-border dark:bg-[#131F24] md:flex',
+            'hidden h-dvh shrink-0 flex-col border-r border-gray-100 bg-white transition-all duration-200 ease-out dark:border-border dark:bg-[#131F24] md:flex',
             collapsed ? 'w-[72px]' : 'w-[224px]'
           )}
         >
@@ -307,7 +307,7 @@ export function AppShell() {
         )}
 
         {/* Right Column (Pinned Header + Independently Scrollable Main Content) */}
-        <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
           {/* Solid Pure White Top Header Bar (h-16 / 64px, pinned at top) */}
           <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-gray-100 bg-white px-4 dark:border-border dark:bg-[#131F24] sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
@@ -343,16 +343,20 @@ export function AppShell() {
             {/* Right Header Controls — Cohesive h-10 #F3F5F7 Pill Containers with gap-3 */}
             <div className="flex shrink-0 items-center gap-3">
               {/* + Thêm thiết bị pill */}
-              <Link
-                to="/devices"
-                className="hidden lg:inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F3F5F7] px-4 text-xs font-semibold text-[#111827] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E9EEF2] dark:bg-[#18272D] dark:text-foreground dark:hover:bg-muted"
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title={
+                  locale === 'vi'
+                    ? 'Chưa khả dụng: MVP chỉ hỗ trợ phần cứng đã xác nhận'
+                    : 'Unavailable: MVP supports confirmed hardware only'
+                }
+                className="hidden lg:inline-flex h-10 cursor-not-allowed items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F3F5F7] px-4 text-xs font-semibold text-[#9CA3AF] opacity-70 dark:bg-[#18272D]"
               >
-                <Plus
-                  className="h-3.5 w-3.5 text-[#1A4D43] dark:text-[#7DD3C0]"
-                  aria-hidden="true"
-                />
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{locale === 'vi' ? 'Thêm thiết bị' : 'Add Device'}</span>
-              </Link>
+              </button>
 
               {/* VI / EN Language Pill */}
               <div className="flex h-10 items-center rounded-full bg-[#F3F5F7] p-1 text-[11px] font-bold dark:bg-[#18272D]">
@@ -534,7 +538,7 @@ export function AppShell() {
         {providers.mode === 'mock' && demoController && (
           <div
             data-testid="demo-mode-banner"
-            className="fixed bottom-3 right-4 z-40 flex items-center gap-2 rounded-full bg-surface/95 px-3 py-1.5 text-xs shadow-floating backdrop-blur-md ring-1 ring-border transition-all duration-200 dark:bg-elevated/95"
+            className="fixed bottom-3 right-3 z-40 flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-end gap-2 rounded-2xl bg-surface/95 px-3 py-1.5 text-xs shadow-floating ring-1 ring-border backdrop-blur-md transition-all duration-200 dark:bg-elevated/95 sm:rounded-full"
           >
             <button
               type="button"

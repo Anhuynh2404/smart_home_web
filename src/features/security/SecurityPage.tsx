@@ -94,13 +94,13 @@ export function SecurityPage() {
           {
             src: '/demo-cameras/entryway.jpg',
             label: locale === 'vi' ? 'Lối vào chính (Pi 3B Edge)' : 'Main Entryway (Pi 3B Edge)',
-            badge: 'Local',
+            badge: 'DEMO · Local',
             local: true,
           },
           {
             src: '/demo-cameras/garden.jpg',
             label: locale === 'vi' ? 'Khu vực sân vườn' : 'Garden Perimeter',
-            badge: 'Live',
+            badge: 'DEMO',
             local: false,
           },
         ].map((cam) => (
@@ -119,13 +119,18 @@ export function SecurityPage() {
                 className={
                   cam.local
                     ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400'
-                    : 'h-1.5 w-1.5 animate-pulse rounded-full bg-red-500'
+                    : 'h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400'
                 }
               />
               {cam.badge}
             </span>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-3 pt-10">
               <p className="text-sm font-semibold text-white">{cam.label}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-white/75">
+                {locale === 'vi'
+                  ? 'Ảnh mô phỏng · không phải camera thật'
+                  : 'Simulated preview · not a real camera'}
+              </p>
             </div>
           </div>
         ))}

@@ -164,3 +164,15 @@ Every data-driven view must define and render:
 - `aria-live="polite"` for command status changes and toasts; `aria-live="assertive"` for critical security alerts.
 - Respect `prefers-reduced-motion: reduce` (disable non-essential transitions; keep essential loading indicator static or subtle).
 - Semantic HTML landmarks (`<nav>`, `<main>`, `<header>`) and proper `<label>`/`aria-describedby` bindings on all form fields.
+
+
+---
+
+## 12. V0.3.2-dev User-Directed Visual Baseline Alignment (Phase 2.1)
+
+The following visual tokens and layout patterns were explicitly directed by the user during Phase 2.1 and are frozen as the active Website visual baseline (without altering approved functional, security, or privacy requirements):
+
+- **Typography:** `Be Vietnam Pro` primary `font-sans` with `Plus Jakarta Sans` fallback; `14.5px` base body, `15px` item titles, `18px–24px` headings (`tracking-[-0.02em]`), and `tabular-nums` on all metrics/timestamps/IDs.
+- **Color Palette (Light Mode):** Canvas `#F3F5F7`, Card Surface `#FFFFFF` (`rounded-2xl`, `shadow-[0_4px_20px_rgba(0,0,0,0.03)]`, subtle `border-gray-100/80`), Inner Tile `#F8F9FA`, Primary `#1A4D43` (deep forest teal), Secondary `#587A75` (muted sage teal), Destructive/ON Power `#C81E1E`, soft-tinted pastel icon containers (`ring-1 ring-inset`, `strokeWidth={1.75}`), soft-red destructive buttons (`bg-red-50 text-red-600`). Full Dark Mode parity preserved.
+- **Shell & Scrolling:** Root `h-dvh w-full flex overflow-hidden`; fixed collapsible desktop sidebar (`~224px`) with independently scrollable nav list; fixed `h-16` pure white top header with rounded `#F3F5F7` pill controls and User Profile dropdown; independently scrollable `<main>` (`pb-24`) clearing the collapsible Floating Dev Bar (`data-testid="demo-mode-banner"`).
+- **Dashboard & Controls:** 3-column Bento Grid (70% Center / 30% Right Panel on `1440px+`), `WelcomeLineArt` SVG, `SlidePowerSwitch` (`role="switch"`, keyboard accessible, `aria-busy` while `PENDING`, read-only lock variant for `Front Door Lock`), Recharts `AreaChart` (`isAnimationActive={false}`, `connectNulls={false}`), and explicitly labeled `DEMO` static camera preview assets (`public/demo-cameras/*.jpg`, zero biometric faces).

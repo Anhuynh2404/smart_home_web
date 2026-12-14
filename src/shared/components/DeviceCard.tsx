@@ -37,11 +37,11 @@ export function DeviceCard({
 
   return (
     <Card
-      className="flex h-full flex-col justify-between"
+      className="flex h-full min-w-0 flex-col justify-between overflow-hidden"
       data-testid={`device-card-${device.deviceId}`}
     >
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-400/20">
               <DeviceIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />

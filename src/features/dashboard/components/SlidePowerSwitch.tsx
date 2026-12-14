@@ -68,11 +68,14 @@ export function SlidePowerSwitch({
       type="button"
       role="switch"
       aria-checked={isOn}
+      aria-busy={loading || undefined}
       aria-label={ariaLabel}
+      data-power={isOn ? 'ON' : 'OFF'}
+      data-pending={loading ? 'true' : undefined}
       disabled={disabled || loading}
       onClick={onToggle}
       className={cn(
-        'group flex h-8 w-full items-center justify-between rounded-[8px] bg-[#EEF1F3] p-1 transition-all duration-200 ease-out hover:bg-[#E4E9EC] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#22353D] dark:hover:bg-[#2A404A]',
+        'group flex h-8 w-full items-center justify-between rounded-[8px] bg-[#EEF1F3] p-1 transition-all duration-200 ease-out hover:bg-[#E4E9EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D43] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#22353D] dark:hover:bg-[#2A404A] dark:focus-visible:ring-[#2D8A78]',
         isOn ? 'flex-row-reverse' : 'flex-row'
       )}
     >

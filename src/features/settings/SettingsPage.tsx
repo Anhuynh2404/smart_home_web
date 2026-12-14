@@ -158,7 +158,7 @@ export function SettingsPage() {
             </p>
             <p>
               <strong className="text-gray-900 dark:text-foreground">Version:</strong>{' '}
-              <span className="font-mono text-xs tabular-nums">V0.3.1-dev</span> (Phase 2.1 — Final
+              <span className="font-mono text-xs tabular-nums">V0.3.2-dev</span> (Phase 2.1 — Final
               Verification)
             </p>
             <p>

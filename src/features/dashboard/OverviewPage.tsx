@@ -65,7 +65,7 @@ const CAMERA_STRIP_ITEMS: CameraStripItem[] = [
     imageSrc: '/demo-cameras/entryway.jpg',
     labelVi: 'Lối vào (Pi 3B Edge)',
     labelEn: 'Entryway (Pi 3B Edge)',
-    badgeText: 'Local',
+    badgeText: 'DEMO · Local',
     isLocalEdge: true,
     route: '/faces',
   },
@@ -75,7 +75,7 @@ const CAMERA_STRIP_ITEMS: CameraStripItem[] = [
     imageSrc: '/demo-cameras/living-room.jpg',
     labelVi: 'Phòng khách',
     labelEn: 'Living Room',
-    badgeText: 'Live',
+    badgeText: 'DEMO',
     route: '/devices',
   },
   {
@@ -84,7 +84,7 @@ const CAMERA_STRIP_ITEMS: CameraStripItem[] = [
     imageSrc: '/demo-cameras/bedroom.jpg',
     labelVi: 'Phòng ngủ',
     labelEn: 'Bedroom',
-    badgeText: 'Live',
+    badgeText: 'DEMO',
     route: '/environment',
   },
   {
@@ -93,7 +93,7 @@ const CAMERA_STRIP_ITEMS: CameraStripItem[] = [
     imageSrc: '/demo-cameras/garden.jpg',
     labelVi: 'Sân vườn',
     labelEn: 'Garden Area',
-    badgeText: 'Live',
+    badgeText: 'DEMO',
     route: '/security',
   },
 ];
@@ -106,6 +106,7 @@ export function OverviewPage() {
     useAppContext();
   const [zone, setZone] = React.useState<ZoneTab>('ALL');
   const [brokenImages, setBrokenImages] = React.useState<Record<string, boolean>>({});
+  const inFlightRef = React.useRef<Set<string>>(new Set());
 
   if (searchParams.get('statePreview') === 'all') {
     return (
@@ -157,6 +158,9 @@ export function OverviewPage() {
   const cleanUserName = user.displayName.replace(/\s*\(Demo\)\s*/i, '').trim() || 'Nguyen An';
 
   const handleRequestPower = (deviceId: string, power: PowerState) => {
+    // Guard against rapid repeated interaction submitting duplicate commands
+    if (inFlightRef.current.has(deviceId)) return;
+    inFlightRef.current.add(deviceId);
     void dataProvider
       .sendDeviceCommand({
         deviceId,
@@ -166,6 +170,9 @@ export function OverviewPage() {
       })
       .catch(() => {
         // Error surfaced in notifications and audit logs
+      })
+      .finally(() => {
+        inFlightRef.current.delete(deviceId);
       });
   };
 
@@ -297,7 +304,7 @@ export function OverviewPage() {
           {/* Row 1 — Hero Welcome (68%) & Muted Sage Teal System Status (32%) */}
           <div className="grid gap-5 md:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
             {/* Welcome Card (Pure White) */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl bg-[#FFFFFF] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200 dark:border dark:border-border/80 dark:bg-[#131F24] sm:flex-row sm:items-center sm:p-6">
+            <section className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl bg-[#FFFFFF] p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200 dark:border dark:border-border/80 dark:bg-[#131F24] sm:flex-row sm:items-center sm:p-6">
               <div className="min-w-0 flex-1 space-y-3.5">
                 <div>
                   <h1 className="truncate text-xl font-bold tracking-[-0.02em] text-gray-900 dark:text-foreground sm:text-2xl">
@@ -369,7 +376,7 @@ export function OverviewPage() {
             </section>
 
             {/* System Status Card (#587A75 Muted Sage Teal, Crisp White Text) */}
-            <section className="flex flex-col justify-between rounded-2xl bg-[#587A75] p-5 text-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-200 dark:bg-[#3F635D] sm:p-6">
+            <section className="flex min-w-0 flex-col justify-between rounded-2xl bg-[#587A75] p-5 text-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-200 dark:bg-[#3F635D] sm:p-6">
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white">
@@ -420,10 +427,15 @@ export function OverviewPage() {
                   <span
                     className={cn(
                       'h-1.5 w-1.5 animate-pulse rounded-full',
-                      cam.isLocalEdge ? 'bg-emerald-400' : 'bg-[#EF4444]'
+                      cam.isLocalEdge ? 'bg-emerald-400' : 'bg-amber-400'
                     )}
                   />
                   {cam.badgeText}
+                </span>
+                <span className="sr-only">
+                  {locale === 'vi'
+                    ? 'Ảnh tĩnh mô phỏng, không phải camera thật'
+                    : 'Static simulated image, not a real camera'}
                 </span>
 
                 {/* Top-right subtle expand icon */}
@@ -438,6 +450,11 @@ export function OverviewPage() {
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-2.5 pt-8 text-center">
                   <p className="truncate text-xs font-semibold tracking-wide text-white drop-shadow-sm">
                     {locale === 'vi' ? cam.labelVi : cam.labelEn}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-wider text-white/75">
+                    {locale === 'vi'
+                      ? 'Ảnh mô phỏng · không phải camera thật'
+                      : 'Simulated preview · not a real camera'}
                   </p>
                 </div>
               </Link>
@@ -470,13 +487,20 @@ export function OverviewPage() {
                     {label}
                   </button>
                 ))}
-                <Link
-                  to="/devices"
-                  className="inline-flex items-center gap-1 rounded-[8px] bg-[#F5F7F8] px-3 py-1.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#E9EEF0] hover:text-[#111827] dark:bg-[#18272D] dark:text-muted-foreground dark:hover:text-foreground"
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title={
+                    locale === 'vi'
+                      ? 'Chưa khả dụng: MVP chỉ hỗ trợ phần cứng đã xác nhận'
+                      : 'Unavailable: MVP supports confirmed hardware only'
+                  }
+                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-[8px] bg-[#F5F7F8] px-3 py-1.5 text-xs font-semibold text-[#9CA3AF] opacity-70 dark:bg-[#18272D]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{locale === 'vi' ? 'Thêm' : 'Add More'}</span>
-                </Link>
+                </button>
               </div>
 
               {/* Compact Circular #1A4D43 Inline Telemetry Badges */}
@@ -528,7 +552,7 @@ export function OverviewPage() {
             {/* Bottom Split: 65% Device Control Grid (Left) / 35% Tips & Spline Chart (Right) */}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]">
               {/* Left: Soft Gray Inner Tray holding Pure White Elevated Device Cards (Exact Reference Pattern!) */}
-              <div className="rounded-2xl bg-[#F5F7F8] p-4 dark:bg-[#16242A]">
+              <div className="min-w-0 rounded-2xl bg-[#F5F7F8] p-4 dark:bg-[#16242A]">
                 <div className="mb-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs">
                     <span className="font-bold text-foreground">
@@ -573,7 +597,9 @@ export function OverviewPage() {
                       <div
                         key={device.deviceId}
                         data-testid={`device-card-${device.deviceId}`}
-                        className="flex flex-col justify-between rounded-xl bg-[#FFFFFF] p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)] dark:border dark:border-border/60 dark:bg-[#1D2E35]"
+                        data-reported-power={device.reportedState.power ?? 'UNKNOWN'}
+                        data-sync-state={sync.syncState}
+                        className="flex min-w-0 flex-col justify-between rounded-xl bg-[#FFFFFF] p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)] dark:border dark:border-border/60 dark:bg-[#1D2E35]"
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between">
@@ -625,7 +651,7 @@ export function OverviewPage() {
                               isOn={isOn}
                               loading={isPending}
                               disabled={device.connection !== 'ONLINE'}
-                              ariaLabel={`${device.name} ${nextPower}`}
+                              ariaLabel={device.name}
                               onToggle={() => handleRequestPower(device.deviceId, nextPower)}
                             />
                           ) : (
@@ -674,7 +700,7 @@ export function OverviewPage() {
               </div>
 
               {/* Right: Daily Operational Note + Smooth Bezier Spline Area Chart */}
-              <div className="flex flex-col justify-between gap-4">
+              <div className="flex min-w-0 flex-col justify-between gap-4">
                 <div className="rounded-xl bg-[#F5F7F8] p-4 dark:bg-[#16242A]">
                   <p className="text-[14.5px] font-semibold text-gray-900 dark:text-foreground">
                     {locale === 'vi'

@@ -244,7 +244,9 @@ export class MockSimulationEngine {
       if (d.type !== 'DOOR_LOCK') {
         d.connection = 'ONLINE';
         d.lastSeen = now - 5_000;
-        if (d.reportedState.power === 'UNKNOWN') d.reportedState.power = 'OFF';
+        if (d.reportedState.power === 'UNKNOWN') {
+          d.reportedState.power = d.desiredState?.power ?? 'OFF';
+        }
       }
     }
     for (const s of next.sensors) {
@@ -784,21 +786,21 @@ export class MockSimulationEngine {
       ...(accepted && activeUser ? { faceUserId: activeUser.faceUserId } : {}),
       recognition: accepted
         ? {
-            result: 'ACCEPTED',
-            reason: 'ok',
-            score: 0.77,
-            margin: 0.2,
-            latencyMs: 415,
-            modelVersion: 'sim-mock-v0',
-          }
+          result: 'ACCEPTED',
+          reason: 'ok',
+          score: 0.77,
+          margin: 0.2,
+          latencyMs: 415,
+          modelVersion: 'sim-mock-v0',
+        }
         : {
-            result: 'REJECTED',
-            reason: 'below_threshold',
-            score: 0.28,
-            margin: 0.03,
-            latencyMs: 410,
-            modelVersion: 'sim-mock-v0',
-          },
+          result: 'REJECTED',
+          reason: 'below_threshold',
+          score: 0.28,
+          margin: 0.03,
+          latencyMs: 410,
+          modelVersion: 'sim-mock-v0',
+        },
       authorization: accepted
         ? { result: 'GRANTED', reason: 'OK' }
         : { result: 'DENIED', reason: 'RECOGNITION_REJECTED' },

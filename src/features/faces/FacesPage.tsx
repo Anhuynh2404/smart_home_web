@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Info, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { Plus, ScanFace, ShieldAlert, Trash2 } from 'lucide-react';
 import type { FaceUserEntity } from '@/domain/entities';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
@@ -115,11 +115,17 @@ export function FacesPage() {
       />
 
       {/* Biometric Privacy & Phase 5 Prerequisite Banner */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-info/30 bg-info-bg p-3.5 text-xs text-foreground">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
-        <div className="space-y-1">
-          <p className="font-semibold text-info">{t('placeholder.facePrivacy')}</p>
-          <p>{t('faces.simulatedReadinessNote')}</p>
+      <div className="flex items-start gap-3.5 rounded-2xl border border-teal-200/70 bg-teal-50/60 p-4 text-sm text-gray-800 dark:border-teal-500/30 dark:bg-teal-950/30 dark:text-foreground">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100/80 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/60 dark:text-teal-300">
+          <ScanFace className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <div className="space-y-0.5">
+          <p className="text-[15px] font-semibold text-[#1A4D43] dark:text-teal-300">
+            {t('placeholder.facePrivacy')}
+          </p>
+          <p className="text-[14px] leading-relaxed text-gray-600 dark:text-secondary-foreground">
+            {t('faces.simulatedReadinessNote')}
+          </p>
         </div>
       </div>
 
@@ -143,20 +149,20 @@ export function FacesPage() {
                   maxLength={60}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full max-w-md rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                  className="h-10 w-full max-w-md rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                   placeholder="e.g. Pham Dung"
                 />
               </div>
-              <label className="flex items-start gap-2 text-xs text-foreground">
+              <label className="flex items-start gap-2.5 text-[14px] text-gray-700 dark:text-foreground">
                 <input
                   type="checkbox"
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5"
+                  className="mt-1 h-4 w-4 rounded accent-[#1A4D43]"
                 />
                 <span>{t('faces.consentCheckbox')}</span>
               </label>
-              <p className="rounded-md bg-muted p-2.5 text-xs text-secondary-foreground">
+              <p className="rounded-xl bg-[#F8F9FA] p-3 text-[13.5px] leading-relaxed text-gray-600 dark:bg-[#18272D] dark:text-secondary-foreground">
                 {t('faces.noProgressFabricationNote')}
               </p>
               <div className="flex gap-2">
@@ -185,13 +191,13 @@ export function FacesPage() {
           placeholder={t('common.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-9 w-full max-w-xs rounded-md border border-border-strong bg-surface px-3 text-sm"
+          className="h-10 w-full max-w-xs rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface"
         />
         <select
           aria-label={t('common.filterStatus')}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-          className="h-9 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium"
+          className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface dark:text-foreground"
         >
           <option value="ALL">{t('common.all')}</option>
           <option value="ACTIVE">ACTIVE</option>
@@ -200,10 +206,11 @@ export function FacesPage() {
           <option value="ENROLLMENT_FAILED">ENROLLMENT_FAILED</option>
           <option value="PENDING_DELETION">PENDING_DELETION</option>
         </select>
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-          FaceService: <StatusBadge status={faceService.state} /> · Capacity:{' '}
-          {faceUsers.filter((u) => u.status === 'ACTIVE').length}/10
-        </span>
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-[13.5px] text-gray-500 tabular-nums dark:text-muted-foreground">
+          <span>FaceService:</span>
+          <StatusBadge status={faceService.state} />
+          <span>· Capacity: {faceUsers.filter((u) => u.status === 'ACTIVE').length}/10</span>
+        </div>
       </div>
 
       {/* Face Users Table */}
@@ -215,77 +222,103 @@ export function FacesPage() {
           {filtered.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border text-secondary-foreground">
+            <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+              <table className="w-full text-left text-[13.5px]">
+                <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-3">ID</th>
-                    <th className="py-2 pr-3">{t('faces.displayName')}</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 pr-3">Model Version</th>
-                    <th className="py-2 pr-3">Enrolled At</th>
-                    {canManage && <th className="py-2 text-right">Actions</th>}
+                    <th className="px-4 py-3">ID</th>
+                    <th className="px-4 py-3">{t('faces.displayName')}</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Model Version</th>
+                    <th className="px-4 py-3">Enrolled At</th>
+                    {canManage && <th className="px-4 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
-                  {filtered.map((u) => (
-                    <tr key={u.faceUserId}>
-                      <td className="py-2.5 pr-3 font-mono">{u.faceUserId.slice(0, 14)}</td>
-                      <td className="py-2.5 pr-3 font-medium">{u.displayName}</td>
-                      <td className="py-2.5 pr-3">
-                        <StatusBadge
-                          status={
-                            u.status === 'ACTIVE'
-                              ? 'ONLINE'
-                              : u.status === 'INACTIVE'
-                                ? 'OFF'
-                                : u.status === 'ENROLLMENT_FAILED'
-                                  ? 'FAILED'
-                                  : 'PENDING'
-                          }
-                        />
-                        <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
-                          {u.status}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 font-mono">{u.modelVersion ?? '—'}</td>
-                      <td className="py-2.5 pr-3 tabular-nums">
-                        {u.enrolledAt ? formatDateTime(u.enrolledAt, locale) : '—'}
-                      </td>
-                      {canManage && (
-                        <td className="py-2.5 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            {(u.status === 'ACTIVE' || u.status === 'INACTIVE') && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() =>
-                                  void faceServiceProvider.requestActivation({
-                                    faceUserId: u.faceUserId,
-                                    active: u.status !== 'ACTIVE',
-                                    actorRole: mockRole,
-                                  })
-                                }
-                              >
-                                {u.status === 'ACTIVE'
-                                  ? t('faces.deactivate')
-                                  : t('faces.activate')}
-                              </Button>
-                            )}
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              aria-label={`${t('faces.delete')} ${u.displayName}`}
-                              disabled={u.status === 'PENDING_DELETION'}
-                              onClick={() => setDeleteTarget(u)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
+                <tbody className="divide-y divide-gray-100 dark:divide-border">
+                  {filtered.map((u) => {
+                    const initials = u.displayName
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase();
+                    return (
+                      <tr
+                        key={u.faceUserId}
+                        className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                      >
+                        <td className="px-4 py-3.5 font-mono text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
+                          {u.faceUserId.slice(0, 14)}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs font-semibold text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300">
+                              {initials}
+                            </span>
+                            <span className="text-[15px] font-semibold text-gray-900 dark:text-foreground">
+                              {u.displayName}
+                            </span>
                           </div>
                         </td>
-                      )}
-                    </tr>
-                  ))}
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <StatusBadge
+                              status={
+                                u.status === 'ACTIVE'
+                                  ? 'ONLINE'
+                                  : u.status === 'INACTIVE'
+                                    ? 'OFF'
+                                    : u.status === 'ENROLLMENT_FAILED'
+                                      ? 'FAILED'
+                                      : 'PENDING'
+                              }
+                            />
+                            <span className="font-mono text-xs text-gray-500 dark:text-muted-foreground">
+                              {u.status}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                          {u.modelVersion ?? '—'}
+                        </td>
+                        <td className="px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                          {u.enrolledAt ? formatDateTime(u.enrolledAt, locale) : '—'}
+                        </td>
+                        {canManage && (
+                          <td className="px-4 py-3.5 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              {(u.status === 'ACTIVE' || u.status === 'INACTIVE') && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() =>
+                                    void faceServiceProvider.requestActivation({
+                                      faceUserId: u.faceUserId,
+                                      active: u.status !== 'ACTIVE',
+                                      actorRole: mockRole,
+                                    })
+                                  }
+                                >
+                                  {u.status === 'ACTIVE'
+                                    ? t('faces.deactivate')
+                                    : t('faces.activate')}
+                                </Button>
+                              )}
+                              <button
+                                type="button"
+                                aria-label={`${t('faces.delete')} ${u.displayName}`}
+                                disabled={u.status === 'PENDING_DELETION'}
+                                onClick={() => setDeleteTarget(u)}
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-colors hover:bg-red-100 disabled:opacity-40 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/60"
+                              >
+                                <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -299,13 +332,13 @@ export function FacesPage() {
           <CardTitle>{t('faces.requestHistory')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2.5 text-[13.5px]">
             {faceRequests.slice(0, 6).map((r) => (
               <div
                 key={r.requestId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-canvas px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] px-4 py-3 dark:bg-[#18272D]"
               >
-                <span className="font-mono">
+                <span className="font-mono text-xs text-gray-700 tabular-nums dark:text-foreground">
                   {r.type} · {r.faceUserId.slice(0, 14)}
                 </span>
                 <div className="flex items-center gap-2">
@@ -319,7 +352,9 @@ export function FacesPage() {
                     }
                   />
                   {r.failureReason && (
-                    <span className="font-mono text-danger">{r.failureReason}</span>
+                    <span className="font-mono text-xs text-red-600 dark:text-red-400">
+                      {r.failureReason}
+                    </span>
                   )}
                 </div>
               </div>

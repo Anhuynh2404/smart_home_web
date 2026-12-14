@@ -117,7 +117,7 @@ export function AccessHistoryPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="h-9 w-full max-w-xs rounded-md border border-border-strong bg-surface px-3 text-sm"
+          className="h-10 w-full max-w-xs rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface"
         />
         <select
           aria-label={t('common.filterStatus')}
@@ -126,7 +126,7 @@ export function AccessHistoryPage() {
             setResultFilter(e.target.value as typeof resultFilter);
             setPage(1);
           }}
-          className="h-9 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium"
+          className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface dark:text-foreground"
         >
           <option value="ALL">{t('common.all')}</option>
           <option value="ACCEPTED">ACCEPTED</option>
@@ -138,48 +138,54 @@ export function AccessHistoryPage() {
       </div>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-5">
           {pageItems.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border text-secondary-foreground">
+            <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+              <table className="w-full text-left text-[13.5px]">
+                <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-3">Event ID</th>
-                    <th className="py-2 pr-3">Timestamp</th>
-                    <th className="py-2 pr-3">User ID</th>
-                    <th className="py-2 pr-3">Recognition</th>
-                    <th className="py-2 pr-3">Authorization</th>
-                    <th className="py-2 pr-3">Actuator</th>
-                    <th className="py-2 pr-3">Door Position</th>
-                    <th className="py-2">Lock State</th>
+                    <th className="px-4 py-3">Event ID</th>
+                    <th className="px-4 py-3">Timestamp</th>
+                    <th className="px-4 py-3">User ID</th>
+                    <th className="px-4 py-3">Recognition</th>
+                    <th className="px-4 py-3">Authorization</th>
+                    <th className="px-4 py-3">Actuator</th>
+                    <th className="px-4 py-3">Door Position</th>
+                    <th className="px-4 py-3">Lock State</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-border">
                   {pageItems.map((ev) => (
                     <tr
                       key={ev.eventId}
                       onClick={() => setSelected(ev)}
-                      className="cursor-pointer hover:bg-muted/60"
+                      className="cursor-pointer transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
                     >
-                      <td className="py-2.5 pr-3 font-mono">{ev.eventId.slice(0, 8)}</td>
-                      <td className="py-2.5 pr-3 tabular-nums">{formatDateTime(ev.ts, locale)}</td>
-                      <td className="py-2.5 pr-3 font-mono">
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                        {ev.eventId.slice(0, 8)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                        {formatDateTime(ev.ts, locale)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs">
                         {ev.faceUserId ? ev.faceUserId.slice(0, 14) : t('access.unrecognized')}
                       </td>
-                      <td className="py-2.5 pr-3">
-                        <StatusBadge
-                          status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
-                        />
-                        <span className="ml-1 font-mono text-muted-foreground">
-                          ({ev.recognition.reason})
-                        </span>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <StatusBadge
+                            status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
+                          />
+                          <span className="font-mono text-xs text-gray-500 dark:text-muted-foreground">
+                            ({ev.recognition.reason})
+                          </span>
+                        </div>
                       </td>
-                      <td className="py-2.5 pr-3 font-mono">{ev.authorization.result}</td>
-                      <td className="py-2.5 pr-3 font-mono">{ev.actuator.result}</td>
-                      <td className="py-2.5 pr-3 font-mono">{ev.doorState.position}</td>
-                      <td className="py-2.5 font-mono">{ev.doorState.lock}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs">{ev.authorization.result}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs">{ev.actuator.result}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs">{ev.doorState.position}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs">{ev.doorState.lock}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -187,7 +193,7 @@ export function AccessHistoryPage() {
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between text-xs text-secondary-foreground">
+          <div className="mt-4 flex items-center justify-between text-[13.5px] text-gray-500 tabular-nums dark:text-secondary-foreground">
             <span>
               Page {safePage} / {totalPages} ({filtered.length} records)
             </span>

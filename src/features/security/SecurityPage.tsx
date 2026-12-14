@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, DoorClosed, ScanFace, Shield, ShieldAlert } from 'lucide-react';
+import { Activity, AlertTriangle, DoorClosed, ScanFace, Shield, ShieldAlert } from 'lucide-react';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -74,62 +74,124 @@ export function SecurityPage() {
       />
 
       {/* Hardware limitation & no remote unlock notice */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning-bg p-3.5 text-xs text-foreground">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+      <div className="flex items-start gap-3.5 rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4 text-sm text-gray-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-foreground">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100/90 text-amber-700 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/60 dark:text-amber-400">
+          <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+        </span>
         <div className="space-y-0.5">
-          <p className="font-semibold text-warning">{t('device.readOnlyDoor')}</p>
-          <p>{t('security.hardwareLimitationNote')}</p>
+          <p className="text-[15px] font-semibold text-amber-900 dark:text-amber-300">
+            {t('device.readOnlyDoor')}
+          </p>
+          <p className="text-[14px] leading-relaxed text-amber-800/90 dark:text-secondary-foreground">
+            {t('security.hardwareLimitationNote')}
+          </p>
         </div>
+      </div>
+
+      {/* Security Zone Camera Previews (Matching Overview style; strictly non-biometric demo photos) */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {[
+          {
+            src: '/demo-cameras/entryway.jpg',
+            label: locale === 'vi' ? 'Lối vào chính (Pi 3B Edge)' : 'Main Entryway (Pi 3B Edge)',
+            badge: 'Local',
+            local: true,
+          },
+          {
+            src: '/demo-cameras/garden.jpg',
+            label: locale === 'vi' ? 'Khu vực sân vườn' : 'Garden Perimeter',
+            badge: 'Live',
+            local: false,
+          },
+        ].map((cam) => (
+          <div
+            key={cam.src}
+            className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-[#1F2937] shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
+          >
+            <img
+              src={cam.src}
+              alt={cam.label}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              <span
+                className={
+                  cam.local
+                    ? 'h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400'
+                    : 'h-1.5 w-1.5 animate-pulse rounded-full bg-red-500'
+                }
+              />
+              {cam.badge}
+            </span>
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-3 pt-10">
+              <p className="text-sm font-semibold text-white">{cam.label}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Independent security state tiles */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs">{t('security.doorPosition')}</CardTitle>
-            <DoorClosed className="h-4 w-4 text-primary" aria-hidden="true" />
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-[14.5px] font-semibold">
+              {t('security.doorPosition')}
+            </CardTitle>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300">
+              <DoorClosed className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             <StatusBadge
               status={door?.reportedState.position === 'UNKNOWN' ? 'UNKNOWN' : 'ONLINE'}
             />
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
               {door?.reportedState.position ?? 'UNKNOWN'}
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs">{t('security.lockState')}</CardTitle>
-            <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-[14.5px] font-semibold">{t('security.lockState')}</CardTitle>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300">
+              <Shield className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             <StatusBadge status={door?.reportedState.lock === 'UNKNOWN' ? 'UNKNOWN' : 'ONLINE'} />
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
               {door?.reportedState.lock ?? 'UNKNOWN'}
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs">{t('dashboard.faceServiceStatus')}</CardTitle>
-            <ScanFace className="h-4 w-4 text-primary" aria-hidden="true" />
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-[14.5px] font-semibold">
+              {t('dashboard.faceServiceStatus')}
+            </CardTitle>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300">
+              <ScanFace className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={diagnostics.faceService.state} />
-            {cooldownActive && <StatusBadge status="WARNING" className="ml-1" />}
+            {cooldownActive && <StatusBadge status="WARNING" />}
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs">HC-SR501 PIR</CardTitle>
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <CardTitle className="text-[14.5px] font-semibold">HC-SR501 PIR</CardTitle>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/40 dark:text-amber-400">
+              <Activity className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             <StatusBadge status={pir?.reading.state === 'MOTION' ? 'WARNING' : 'ONLINE'} />
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
               {pir?.reading.state ?? 'UNKNOWN'}
             </p>
           </CardContent>
@@ -143,39 +205,49 @@ export function SecurityPage() {
             <CardTitle>{t('security.recentEvents')}</CardTitle>
             <CardDescription>{t('security.fiveFactsNote')}</CardDescription>
           </div>
-          <Link to="/access" className="text-xs font-medium text-primary hover:underline">
+          <Link
+            to="/access"
+            className="text-sm font-medium text-[#1A4D43] hover:underline dark:text-teal-300"
+          >
             {t('nav.access')}
           </Link>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-secondary-foreground">
+          <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+            <table className="w-full text-left text-[13.5px]">
+              <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                 <tr>
-                  <th className="py-2 pr-3">Time</th>
-                  <th className="py-2 pr-3">1. Recognition</th>
-                  <th className="py-2 pr-3">2. Authorization</th>
-                  <th className="py-2 pr-3">3. Actuator</th>
-                  <th className="py-2 pr-3">4. Door Position</th>
-                  <th className="py-2">5. Lock State</th>
+                  <th className="px-4 py-3">Time</th>
+                  <th className="px-4 py-3">1. Recognition</th>
+                  <th className="px-4 py-3">2. Authorization</th>
+                  <th className="px-4 py-3">3. Actuator</th>
+                  <th className="px-4 py-3">4. Door Position</th>
+                  <th className="px-4 py-3">5. Lock State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-gray-100 dark:divide-border">
                 {accessEvents.slice(0, 8).map((ev) => (
-                  <tr key={ev.eventId}>
-                    <td className="py-2 pr-3 tabular-nums">{formatDateTime(ev.ts, locale)}</td>
-                    <td className="py-2 pr-3">
-                      <StatusBadge
-                        status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
-                      />{' '}
-                      <span className="font-mono text-muted-foreground">
-                        ({ev.recognition.reason})
-                      </span>
+                  <tr
+                    key={ev.eventId}
+                    className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                      {formatDateTime(ev.ts, locale)}
                     </td>
-                    <td className="py-2 pr-3 font-mono">{ev.authorization.result}</td>
-                    <td className="py-2 pr-3 font-mono">{ev.actuator.result}</td>
-                    <td className="py-2 pr-3 font-mono">{ev.doorState.position}</td>
-                    <td className="py-2 font-mono">{ev.doorState.lock}</td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <StatusBadge
+                          status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
+                        />
+                        <span className="font-mono text-xs text-gray-500 dark:text-muted-foreground">
+                          ({ev.recognition.reason})
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs">{ev.authorization.result}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs">{ev.actuator.result}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs">{ev.doorState.position}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs">{ev.doorState.lock}</td>
                   </tr>
                 ))}
               </tbody>

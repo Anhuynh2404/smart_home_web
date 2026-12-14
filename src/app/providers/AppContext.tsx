@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Locale, ThemePreference, UserRole } from '@/domain/entities';
 import type {
   AppDataSnapshot,
+  AuthSessionState,
   DataProvider,
   DemoSimulationController,
   FaceDataSnapshot,
@@ -15,19 +16,46 @@ export const THEME_STORAGE_KEY = 'smarthome.theme';
 export const MOCK_ROLE_STORAGE_KEY = 'smarthome.mockRole';
 export const MOCK_AUTH_STORAGE_KEY = 'smarthome.mockAuthenticated';
 
+const MOCK_AUTH_STATE: AuthSessionState = {
+  status: 'authenticated',
+  uid: 'u-demo-admin',
+  email: 'admin.demo@smarthome.local',
+  errorCode: null,
+  errorMessage: null,
+  connected: true,
+};
+
+const UNAVAILABLE_AUTH_STATE: AuthSessionState = {
+  status: 'error',
+  uid: null,
+  email: null,
+  errorCode: 'PROVIDER_UNAVAILABLE',
+  errorMessage: 'Backend provider is not configured.',
+  connected: false,
+};
+
 interface AppContextValue {
   theme: ThemePreference;
   resolvedTheme: 'light' | 'dark';
   setTheme: (theme: ThemePreference) => void;
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  /** UI-only simulated role for Phase 1–2 demonstration (never a security boundary). */
+  /**
+   * Active user role:
+   * - In Mock mode: UI-only simulated role.
+   * - In Firebase Emulator mode: server-authoritative role from `/homes/{homeId}/members/{uid}`.
+   */
   mockRole: UserRole;
   setMockRole: (role: UserRole) => void;
-  /** Simulated authentication session for Phase 2 demonstration. */
+  /** Simulated authentication session for Demo mode. */
   isMockAuthenticated: boolean;
   mockLogin: (role: UserRole) => void;
   mockLogout: () => void;
+  /** Backend authentication state (real in Firebase Emulator mode; authenticated in Demo mode). */
+  authState: AuthSessionState;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
   providers: ProviderBundle;
   dataProvider: DataProvider | null;
   faceServiceProvider: FaceServiceProvider | null;
@@ -82,12 +110,13 @@ export function AppProvider({
   const { i18n } = useTranslation();
   const [theme, setThemeState] = React.useState<ThemePreference>(getInitialTheme);
   const [systemTheme, setSystemTheme] = React.useState<'light' | 'dark'>(resolveSystemTheme);
-  const [mockRole, setMockRoleState] = React.useState<UserRole>(getInitialMockRole);
+  const [mockRoleState, setMockRoleState] = React.useState<UserRole>(getInitialMockRole);
   const [isMockAuthenticated, setIsMockAuthenticated] = React.useState<boolean>(getInitialMockAuth);
   const [providers] = React.useState<ProviderBundle>(() => initialBundle ?? createProviderBundle());
 
   const dp = providers.dataProvider;
   const fp = providers.faceServiceProvider;
+  const authCtrl = providers.authController ?? null;
 
   const appData = React.useSyncExternalStore<AppDataSnapshot | null>(
     dp ? (cb) => dp.subscribe(cb) : NOOP_SUBSCRIBE,
@@ -98,6 +127,16 @@ export function AppProvider({
     fp ? (cb) => fp.subscribe(cb) : NOOP_SUBSCRIBE,
     fp ? () => fp.getSnapshot() : NULL_SNAPSHOT
   );
+
+  const authState = React.useSyncExternalStore<AuthSessionState>(
+    authCtrl ? (cb) => authCtrl.subscribeAuth(cb) : NOOP_SUBSCRIBE,
+    authCtrl
+      ? () => authCtrl.getAuthState()
+      : () => (providers.mode === 'mock' ? MOCK_AUTH_STATE : UNAVAILABLE_AUTH_STATE)
+  );
+
+  const effectiveRole: UserRole =
+    providers.mode === 'firebase' ? (appData?.member.role ?? 'VIEWER') : mockRoleState;
 
   const resolvedTheme = theme === 'system' ? systemTheme : theme;
   const locale: Locale = i18n.language === 'en' ? 'en' : 'vi';
@@ -132,10 +171,14 @@ export function AppProvider({
     [i18n]
   );
 
-  const setMockRole = React.useCallback((next: UserRole) => {
-    setMockRoleState(next);
-    if (typeof window !== 'undefined') window.localStorage.setItem(MOCK_ROLE_STORAGE_KEY, next);
-  }, []);
+  const setMockRole = React.useCallback(
+    (next: UserRole) => {
+      if (providers.mode === 'firebase') return; // Role is strictly backend-controlled in Firebase mode
+      setMockRoleState(next);
+      if (typeof window !== 'undefined') window.localStorage.setItem(MOCK_ROLE_STORAGE_KEY, next);
+    },
+    [providers.mode]
+  );
 
   const mockLogin = React.useCallback((role: UserRole) => {
     setMockRoleState(role);
@@ -153,6 +196,34 @@ export function AppProvider({
     }
   }, []);
 
+  const signInWithEmail = React.useCallback(
+    async (email: string, password: string) => {
+      if (authCtrl) {
+        await authCtrl.signIn(email, password);
+        return;
+      }
+      mockLogin(mockRoleState);
+    },
+    [authCtrl, mockLogin, mockRoleState]
+  );
+
+  const signOut = React.useCallback(async () => {
+    if (authCtrl) {
+      await authCtrl.signOut();
+      return;
+    }
+    mockLogout();
+  }, [authCtrl, mockLogout]);
+
+  const sendPasswordReset = React.useCallback(
+    async (email: string) => {
+      if (authCtrl) {
+        await authCtrl.sendPasswordReset(email);
+      }
+    },
+    [authCtrl]
+  );
+
   const value = React.useMemo<AppContextValue>(
     () => ({
       theme,
@@ -160,11 +231,15 @@ export function AppProvider({
       setTheme,
       locale,
       setLocale,
-      mockRole,
+      mockRole: effectiveRole,
       setMockRole,
       isMockAuthenticated,
       mockLogin,
       mockLogout,
+      authState,
+      signInWithEmail,
+      signOut,
+      sendPasswordReset,
       providers,
       dataProvider: dp,
       faceServiceProvider: fp,
@@ -178,11 +253,15 @@ export function AppProvider({
       setTheme,
       locale,
       setLocale,
-      mockRole,
+      effectiveRole,
       setMockRole,
       isMockAuthenticated,
       mockLogin,
       mockLogout,
+      authState,
+      signInWithEmail,
+      signOut,
+      sendPasswordReset,
       providers,
       dp,
       fp,

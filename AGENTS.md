@@ -4,7 +4,7 @@ Read [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) first. The specification files i
 
 ## 1. Project & Scope
 
-- **Project:** Smart Home IoT – Smart Home Management Website (`V0.3-dev` in Phase 2; Phase 0 baseline `V0.1.1-dev` Gate 0 CLOSED/PASS; Phase 1 `V0.2-dev` transitioned `AUTHORIZED WITH WAIVER` on 2026-12-14).
+- **Project:** Smart Home IoT – Smart Home Management Website (`V0.4-dev` in Phase 3; Phase 0 `V0.1.1-dev` Gate 0 CLOSED/PASS; Phase 1 `V0.2-dev` transitioned `AUTHORIZED WITH WAIVER`; Phase 2 / 2.2 `V0.3.3-dev` Gate 2 CLOSED/PASS on 2026-12-14).
 - **Current Scope:** **WEBSITE ONLY** (plus shared Firebase backend and IoT Gateway integration contracts designed to be reusable by a future Android app).
 - **Out of Scope Now:** Android/iOS native apps (`docs/ANDROID_SPEC.md` is preserved as `DEFERRED`). Do not generate mobile app source code.
 - **Communication:** Report and communicate with the user in **Vietnamese**; use standard **English** for source code, technical identifiers, architecture components, and engineering terminology.
@@ -80,9 +80,9 @@ Agents MUST NOT:
 - Protected `main`; work on `phase-N/<topic>` branches; small scoped commits using Conventional Commits (`docs:`, `feat:`, `fix:`, `test:`, `chore:`).
 - Tag each approved gate (`V0.1-dev` … `V1.0-release`) and update `CHANGELOG.md`.
 
-## 10. Environment Observations (Phase 0)
+## 10. Environment Observations (Updated Phase 3)
 
-- Node `v24.21.0`, npm `11.19.0` available.
-- `firebase-tools` installed globally but unverified in sandbox (`EPERM` on configstore).
-- **JDK missing** — Emulator Suite tests are `BLOCKED` until JDK ≥ 11 (21 recommended) is installed.
+- Node `v24.21.0`, npm `11.19.0`, Git `2.55.0.windows.5` verified.
+- Temurin OpenJDK `21.0.13.1 LTS` (`javac 21.0.13.1`) installed and verified on host (`JAVA_HOME` configured).
+- `firebase-tools` `15.37.0` verified on host (requires unsandboxed execution on Windows for port binding & configstore).
 - `D:\anhc_ws\Smart_Home_AI_Ws\SPEC.md` was access-denied (not read).

@@ -1,9 +1,17 @@
 node_modules/
 dist/
 dist-demo/
+dist-emulator/
 .env
 .env.*
 !.env.example
+!.env.emulator.example
+functions/lib/
+.firebase/
+firebase-debug*.log
+ui-debug.log
+database-debug.log
+auth-debug.log
 serviceAccount*.json
 *.pem
 *.key

@@ -178,6 +178,7 @@ test.describe('Phase 2.1 final E2E, flows and visual regression (V0.3.2-dev)', (
     await expect(lamp).toHaveAttribute('data-sync-state', 'SYNCED', { timeout: 5000 });
     await lamp.getByRole('button', { name: /Living Room.*Lamp/i }).click();
     await expect(page).toHaveURL(/\/devices\/lamp-01$/);
+    await expect(page.locator('tbody tr').first()).toBeVisible();
     const afterRows = await page.locator('tbody tr').count();
     expect(
       afterRows - baseline,
@@ -301,7 +302,9 @@ test.describe('Phase 2.1 final E2E, flows and visual regression (V0.3.2-dev)', (
 
     // FLOW-05: last active administrator protection
     await sidebarLink(page, /Quản lý người dùng/).click();
+    await expect(page).toHaveURL(/\/users$/);
     const roleSelects = page.locator('select[aria-label^="Role for"]');
+    await expect(roleSelects.first()).toBeVisible();
     const total = await roleSelects.count();
     for (let i = 0; i < total; i += 1) {
       const sel = roleSelects.nth(i);

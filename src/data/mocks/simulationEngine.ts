@@ -5,7 +5,6 @@ import type {
   CommandEntity,
   DeviceEntity,
   FaceRequestEntity,
-  FaceServiceDiagnostics,
   FaceUserEntity,
   HomeProfile,
   MemberRecord,
@@ -267,9 +266,17 @@ export class MockSimulationEngine {
             d.reportedState.power = 'UNKNOWN';
           }
         }
-        this.pushSystemEvent(next, 'WARNING', 'GATEWAY', 'CONNECTION', 'NODE_OFFLINE', 'events.nodeOffline', {
-          nodeId: 'node-esp32c3-01',
-        });
+        this.pushSystemEvent(
+          next,
+          'WARNING',
+          'GATEWAY',
+          'CONNECTION',
+          'NODE_OFFLINE',
+          'events.nodeOffline',
+          {
+            nodeId: 'node-esp32c3-01',
+          }
+        );
         this.pushNotification(
           next,
           `esp-offline-${scenario}`,
@@ -299,11 +306,25 @@ export class MockSimulationEngine {
         break;
       case 'MQTT_DISCONNECTED':
         next.diagnostics.gateway.mqttBrokerUp = false;
-        this.pushSystemEvent(next, 'ERROR', 'GATEWAY', 'CONNECTION', 'MQTT_BROKER_DOWN', 'events.mqttDown');
+        this.pushSystemEvent(
+          next,
+          'ERROR',
+          'GATEWAY',
+          'CONNECTION',
+          'MQTT_BROKER_DOWN',
+          'events.mqttDown'
+        );
         break;
       case 'FACE_SERVICE_UNAVAILABLE':
         next.diagnostics.faceService.state = 'ERROR';
-        this.pushSystemEvent(next, 'SECURITY', 'GATEWAY', 'FACE', 'FACESERVICE_DOWN', 'events.faceServiceDown');
+        this.pushSystemEvent(
+          next,
+          'SECURITY',
+          'GATEWAY',
+          'FACE',
+          'FACESERVICE_DOWN',
+          'events.faceServiceDown'
+        );
         break;
       case 'SENSOR_STALE':
         for (const s of next.sensors) {
@@ -536,10 +557,18 @@ export class MockSimulationEngine {
       power: input.power,
       commandId,
     });
-    this.pushSystemEvent(next, 'INFO', 'FUNCTION', 'COMMAND', 'COMMAND_CREATED', 'events.commandCreated', {
-      deviceId: input.deviceId,
-      commandId,
-    });
+    this.pushSystemEvent(
+      next,
+      'INFO',
+      'FUNCTION',
+      'COMMAND',
+      'COMMAND_CREATED',
+      'events.commandCreated',
+      {
+        deviceId: input.deviceId,
+        commandId,
+      }
+    );
 
     this.state = next;
     this.emit();
@@ -548,13 +577,16 @@ export class MockSimulationEngine {
     const latency = this.state.simulatedLatencyMs;
 
     // Step 1: Transport PUBACK (PENDING -> SENT) — never execution success
-    this.schedule(() => {
-      this.advanceCommandToSent(commandId);
-      // Step 2: Execution ack or fault per active scenario
-      this.schedule(() => {
-        this.completeSimulatedCommand(commandId, activeScenario);
-      }, latency);
-    }, Math.max(80, Math.floor(latency / 2)));
+    this.schedule(
+      () => {
+        this.advanceCommandToSent(commandId);
+        // Step 2: Execution ack or fault per active scenario
+        this.schedule(() => {
+          this.completeSimulatedCommand(commandId, activeScenario);
+        }, latency);
+      },
+      Math.max(80, Math.floor(latency / 2))
+    );
 
     return structuredClone(cmd);
   }
@@ -705,7 +737,11 @@ export class MockSimulationEngine {
   }
 
   /** FLOW-02: Simulate new DHT22 + PIR reading */
-  public simulateSensorSample(tempC: number, humidityPct: number, motion: 'MOTION' | 'CLEAR'): void {
+  public simulateSensorSample(
+    tempC: number,
+    humidityPct: number,
+    motion: 'MOTION' | 'CLEAR'
+  ): void {
     const next = structuredClone(this.state);
     next.nowMs += 10_000;
     const validTemp = Number.isFinite(tempC) && tempC >= -40 && tempC <= 80;
@@ -783,7 +819,14 @@ export class MockSimulationEngine {
         'accessEvent',
         ev.eventId
       );
-      this.pushSystemEvent(target, 'SECURITY', 'GATEWAY', 'ACCESS', 'RECOGNITION_REJECTED', 'events.recognitionRejected');
+      this.pushSystemEvent(
+        target,
+        'SECURITY',
+        'GATEWAY',
+        'ACCESS',
+        'RECOGNITION_REJECTED',
+        'events.recognitionRejected'
+      );
     }
     return ev;
   }
@@ -849,55 +892,68 @@ export class MockSimulationEngine {
     this.emit();
 
     const willFail = this.state.scenario === 'ENROLLMENT_FAILURE';
-    this.schedule(() => {
-      const s2 = structuredClone(this.state);
-      const r2 = s2.faceRequests.find((r) => r.requestId === requestId);
-      if (r2) r2.status = 'IN_PROGRESS';
-      this.state = s2;
-      this.emit();
-
-      this.schedule(() => {
-        const s3 = structuredClone(this.state);
-        s3.nowMs += 2000;
-        const r3 = s3.faceRequests.find((r) => r.requestId === requestId);
-        const u3 = s3.faceUsers.find((u) => u.faceUserId === faceUserId);
-        if (r3 && u3) {
-          if (willFail) {
-            r3.status = 'FAILED';
-            r3.failureReason = 'LOW_QUALITY';
-            r3.completedAt = s3.nowMs;
-            r3.confirmedBy = 'GATEWAY';
-            u3.status = 'ENROLLMENT_FAILED';
-            delete u3.pendingRequestId;
-            this.pushNotification(
-              s3,
-              `enroll-fail-${requestId}`,
-              'FACE_REQUEST_RESULT',
-              'WARNING',
-              'notifications.enrollmentFailed.title',
-              'notifications.enrollmentFailed.body',
-              'faceUser',
-              faceUserId
-            );
-          } else {
-            r3.status = 'COMPLETED';
-            r3.completedAt = s3.nowMs;
-            r3.confirmedBy = 'GATEWAY';
-            u3.status = 'ACTIVE';
-            u3.sampleCount = 6;
-            u3.enrolledAt = s3.nowMs;
-            u3.updatedAt = s3.nowMs;
-            delete u3.pendingRequestId;
-            s3.diagnostics.faceService.activeUsers = s3.faceUsers.filter(
-              (u) => u.status === 'ACTIVE'
-            ).length;
-            this.pushAudit(s3, 'GATEWAY', 'FACE_ENROLL_CONFIRMED', 'faceUser', faceUserId, 'SUCCESS');
-          }
-        }
-        this.state = s3;
+    this.schedule(
+      () => {
+        const s2 = structuredClone(this.state);
+        const r2 = s2.faceRequests.find((r) => r.requestId === requestId);
+        if (r2) r2.status = 'IN_PROGRESS';
+        this.state = s2;
         this.emit();
-      }, Math.max(200, this.state.simulatedLatencyMs));
-    }, Math.max(150, Math.floor(this.state.simulatedLatencyMs / 2)));
+
+        this.schedule(
+          () => {
+            const s3 = structuredClone(this.state);
+            s3.nowMs += 2000;
+            const r3 = s3.faceRequests.find((r) => r.requestId === requestId);
+            const u3 = s3.faceUsers.find((u) => u.faceUserId === faceUserId);
+            if (r3 && u3) {
+              if (willFail) {
+                r3.status = 'FAILED';
+                r3.failureReason = 'LOW_QUALITY';
+                r3.completedAt = s3.nowMs;
+                r3.confirmedBy = 'GATEWAY';
+                u3.status = 'ENROLLMENT_FAILED';
+                delete u3.pendingRequestId;
+                this.pushNotification(
+                  s3,
+                  `enroll-fail-${requestId}`,
+                  'FACE_REQUEST_RESULT',
+                  'WARNING',
+                  'notifications.enrollmentFailed.title',
+                  'notifications.enrollmentFailed.body',
+                  'faceUser',
+                  faceUserId
+                );
+              } else {
+                r3.status = 'COMPLETED';
+                r3.completedAt = s3.nowMs;
+                r3.confirmedBy = 'GATEWAY';
+                u3.status = 'ACTIVE';
+                u3.sampleCount = 6;
+                u3.enrolledAt = s3.nowMs;
+                u3.updatedAt = s3.nowMs;
+                delete u3.pendingRequestId;
+                s3.diagnostics.faceService.activeUsers = s3.faceUsers.filter(
+                  (u) => u.status === 'ACTIVE'
+                ).length;
+                this.pushAudit(
+                  s3,
+                  'GATEWAY',
+                  'FACE_ENROLL_CONFIRMED',
+                  'faceUser',
+                  faceUserId,
+                  'SUCCESS'
+                );
+              }
+            }
+            this.state = s3;
+            this.emit();
+          },
+          Math.max(200, this.state.simulatedLatencyMs)
+        );
+      },
+      Math.max(150, Math.floor(this.state.simulatedLatencyMs / 2))
+    );
 
     return structuredClone(req);
   }
@@ -924,30 +980,48 @@ export class MockSimulationEngine {
       schemaVersion: 1,
     };
     next.faceRequests = [req, ...next.faceRequests].slice(0, MAX_BUFFER_SIZE);
-    this.pushAudit(next, role, 'FACE_ACTIVATION_REQUESTED', 'faceUser', input.faceUserId, 'SUCCESS', {
-      active: input.active,
-    });
+    this.pushAudit(
+      next,
+      role,
+      'FACE_ACTIVATION_REQUESTED',
+      'faceUser',
+      input.faceUserId,
+      'SUCCESS',
+      {
+        active: input.active,
+      }
+    );
     this.state = next;
     this.emit();
 
-    this.schedule(() => {
-      const s2 = structuredClone(this.state);
-      const u = s2.faceUsers.find((f) => f.faceUserId === input.faceUserId);
-      const r = s2.faceRequests.find((f) => f.requestId === requestId);
-      if (u && r) {
-        u.status = input.active ? 'ACTIVE' : 'INACTIVE';
-        u.updatedAt = s2.nowMs + 500;
-        r.status = 'COMPLETED';
-        r.confirmedBy = 'GATEWAY';
-        r.completedAt = s2.nowMs + 500;
-        s2.diagnostics.faceService.activeUsers = s2.faceUsers.filter(
-          (f) => f.status === 'ACTIVE'
-        ).length;
-        this.pushAudit(s2, 'GATEWAY', 'FACE_ACTIVATION_CONFIRMED', 'faceUser', input.faceUserId, 'SUCCESS');
-      }
-      this.state = s2;
-      this.emit();
-    }, Math.max(150, this.state.simulatedLatencyMs));
+    this.schedule(
+      () => {
+        const s2 = structuredClone(this.state);
+        const u = s2.faceUsers.find((f) => f.faceUserId === input.faceUserId);
+        const r = s2.faceRequests.find((f) => f.requestId === requestId);
+        if (u && r) {
+          u.status = input.active ? 'ACTIVE' : 'INACTIVE';
+          u.updatedAt = s2.nowMs + 500;
+          r.status = 'COMPLETED';
+          r.confirmedBy = 'GATEWAY';
+          r.completedAt = s2.nowMs + 500;
+          s2.diagnostics.faceService.activeUsers = s2.faceUsers.filter(
+            (f) => f.status === 'ACTIVE'
+          ).length;
+          this.pushAudit(
+            s2,
+            'GATEWAY',
+            'FACE_ACTIVATION_CONFIRMED',
+            'faceUser',
+            input.faceUserId,
+            'SUCCESS'
+          );
+        }
+        this.state = s2;
+        this.emit();
+      },
+      Math.max(150, this.state.simulatedLatencyMs)
+    );
 
     return structuredClone(req);
   }
@@ -986,22 +1060,32 @@ export class MockSimulationEngine {
     this.state = next;
     this.emit();
 
-    this.schedule(() => {
-      const s2 = structuredClone(this.state);
-      s2.faceUsers = s2.faceUsers.filter((f) => f.faceUserId !== input.faceUserId);
-      const r = s2.faceRequests.find((f) => f.requestId === requestId);
-      if (r) {
-        r.status = 'COMPLETED';
-        r.confirmedBy = 'GATEWAY';
-        r.completedAt = s2.nowMs + 500;
-      }
-      s2.diagnostics.faceService.activeUsers = s2.faceUsers.filter(
-        (f) => f.status === 'ACTIVE'
-      ).length;
-      this.pushAudit(s2, 'GATEWAY', 'FACE_DELETE_CONFIRMED', 'faceUser', input.faceUserId, 'SUCCESS');
-      this.state = s2;
-      this.emit();
-    }, Math.max(200, this.state.simulatedLatencyMs));
+    this.schedule(
+      () => {
+        const s2 = structuredClone(this.state);
+        s2.faceUsers = s2.faceUsers.filter((f) => f.faceUserId !== input.faceUserId);
+        const r = s2.faceRequests.find((f) => f.requestId === requestId);
+        if (r) {
+          r.status = 'COMPLETED';
+          r.confirmedBy = 'GATEWAY';
+          r.completedAt = s2.nowMs + 500;
+        }
+        s2.diagnostics.faceService.activeUsers = s2.faceUsers.filter(
+          (f) => f.status === 'ACTIVE'
+        ).length;
+        this.pushAudit(
+          s2,
+          'GATEWAY',
+          'FACE_DELETE_CONFIRMED',
+          'faceUser',
+          input.faceUserId,
+          'SUCCESS'
+        );
+        this.state = s2;
+        this.emit();
+      },
+      Math.max(200, this.state.simulatedLatencyMs)
+    );
 
     return structuredClone(req);
   }
@@ -1065,7 +1149,11 @@ export class MockSimulationEngine {
     const activeAdmins = next.members.filter(
       (m) => m.member.role === 'ADMIN' && m.member.status === 'ACTIVE'
     );
-    if (target.member.role === 'ADMIN' && target.member.status === 'ACTIVE' && activeAdmins.length <= 1) {
+    if (
+      target.member.role === 'ADMIN' &&
+      target.member.status === 'ACTIVE' &&
+      activeAdmins.length <= 1
+    ) {
       throw new Error('LAST_ADMIN');
     }
     target.member.status = target.member.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';

@@ -9,7 +9,7 @@
 ## 1. Mandatory Entry Prerequisites (Must Be Met Before Starting Phase 3)
 
 1. **User Gate 2 / Phase 2.2 Sign-Off** on `V0.3.3-dev`.
-2. **JDK 21+ Installed** (`java -version` verified) so Firebase Local Emulator Suite can start (`DEBT-04`).
+2. **JDK 21+ & Firebase CLI (`DEBT-04`):** **RESOLVED / VERIFIED** on host (`Temurin JDK 21.0.13.1 LTS`, `javac 21.0.13.1`, `firebase-tools 15.37.0`).
 3. **Security Hardening (`DEBT-03`):** **RESOLVED / CLOSED** in `V0.3.3-dev` (`0` critical, `0` high, `0` moderate vulnerabilities across full & prod audits).
 4. **ADR Approvals:** `ADR-002` (emulator-first, no Blaze), `ADR-016`, `ADR-017`, `ADR-019`.
 

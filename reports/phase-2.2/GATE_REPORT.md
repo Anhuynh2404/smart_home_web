@@ -39,5 +39,5 @@
 2. **Website Visual Readiness:** **PASS (PENDING USER APPROVAL)**
 3. **Security Readiness (`DEBT-03`):** **PASS — RESOLVED (0 vulnerabilities)**
 4. **Dependency Migration Readiness:** **PASS — COMPLETE (`npm ci` reproducible)**
-5. **Firebase Environment Readiness (`DEBT-04`):** **BLOCKED (JDK 21+ missing on host)**
-6. **Phase 3 Authorization Readiness:** **AWAITING USER APPROVAL** (Gate 2 sign-off + JDK 21+ install + `ADR-002`, `ADR-016`, `ADR-017`, `ADR-019`)
+5. **Firebase Environment Readiness (`DEBT-04`):** **READY / VERIFIED ON HOST** (`Temurin JDK 21.0.13.1 LTS`, `javac 21.0.13.1`, `firebase-tools 15.37.0`)
+6. **Phase 3 Authorization Readiness:** **AWAITING USER APPROVAL** (Gate 2 sign-off + `ADR-002`, `ADR-016`, `ADR-017`, `ADR-019`)

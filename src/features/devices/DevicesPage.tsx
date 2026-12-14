@@ -1,0 +1,86 @@
+import * as React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { PowerState } from '@/domain/entities';
+import { hasCapability } from '@/domain/services/permissions';
+import { useAppContext } from '@/app/providers/AppContext';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { DeviceCard } from '@/shared/components/DeviceCard';
+import { OfflineState } from '@/shared/components/OfflineState';
+import { ErrorState } from '@/shared/components/ErrorState';
+
+export function DevicesPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { mockRole, simulation, simState } = useAppContext();
+  const [filterType, setFilterType] = React.useState<'ALL' | 'LAMP' | 'FAN' | 'DOOR_LOCK'>('ALL');
+  const [actionError, setActionError] = React.useState<string | null>(null);
+
+  const canControl = hasCapability(mockRole, 'CONTROL_DEVICES');
+  const { devices, commands, home, diagnostics, nowMs } = simState;
+
+  const filtered = devices.filter((d) => filterType === 'ALL' || d.type === filterType);
+
+  const handleRequestPower = (deviceId: string, power: PowerState) => {
+    setActionError(null);
+    try {
+      simulation.sendDeviceCommand({
+        deviceId,
+        power,
+        clientRequestId: `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
+        actorRole: mockRole,
+      });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'COMMAND_FAILED');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t('nav.devices')}
+        description={t('devices.pageDescription')}
+        actions={
+          <select
+            aria-label={t('devices.filterByType')}
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value as typeof filterType)}
+            className="h-9 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium text-foreground"
+          >
+            <option value="ALL">{t('common.all')}</option>
+            <option value="LAMP">LAMP</option>
+            <option value="FAN">FAN</option>
+            <option value="DOOR_LOCK">DOOR_LOCK</option>
+          </select>
+        }
+      />
+
+      {(diagnostics.gateway.status !== 'ONLINE' || !diagnostics.gateway.mqttBrokerUp) && (
+        <OfflineState />
+      )}
+
+      {actionError && (
+        <ErrorState
+          title={t('devices.commandRejected')}
+          description={actionError}
+          onRetry={() => setActionError(null)}
+        />
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((device) => (
+          <DeviceCard
+            key={device.deviceId}
+            device={device}
+            latestCommand={commands.find((c) => c.deviceId === device.deviceId)}
+            nowMs={nowMs}
+            staleSeconds={home.settings.staleSeconds}
+            canControl={canControl}
+            onRequestPower={handleRequestPower}
+            onViewDetails={(id) => navigate(`/devices/${id}`)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

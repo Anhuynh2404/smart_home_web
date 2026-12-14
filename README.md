@@ -1,8 +1,8 @@
-# Smart Home IoT — Smart Home Management Website (`V0.2-dev`)
+# Smart Home IoT — Smart Home Management Website (`V0.3-dev`)
 
-Website-only management dashboard for the Smart Home IoT project (ESP32-C3 + Raspberry Pi 3B + local FaceService). Built with React, TypeScript (`strict`), Vite, Tailwind CSS, shadcn/ui patterns, Lucide Icons, Recharts, React Router, and `react-i18next` (`vi`/`en`).
+Interactive Smart Home Management Website (**Website-only scope**; Android `DEFERRED`) built with React 18, TypeScript (`strict`), Vite 6, Tailwind CSS 3, shadcn/ui patterns, Lucide Icons, Recharts 2, React Router 6, and `react-i18next` (`vi`/`en`).
 
-> **Phase 1 Status (`V0.2-dev`):** UI Design System & Project Foundation running on isolated `MockDataProvider` and `MockFaceServiceProvider`. No production Firebase backend, real MQTT broker, ESP32 control, or live facial recognition is connected in this phase.
+> **Phase 2 Status (`V0.3-dev`):** Complete interactive business workflows across all **12 modules / 15 pages** powered by one shared `MockSimulationEngine`. No real Firebase backend, MQTT broker, ESP32 control, or live facial recognition is connected yet.
 
 ## Prerequisites
 - Node.js `v24.21.0` (or ≥ 20 LTS)
@@ -15,31 +15,28 @@ Website-only management dashboard for the Smart Home IoT project (ESP32-C3 + Ras
 npm install
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
+Open `http://localhost:5173` in your browser. Use the top **Demo Control Panel** bar to switch between the 15 simulation scenarios (`NORMAL`, `ESP32_OFFLINE`, `COMMAND_TIMEOUT`, `LATE_ACK`, `OUT_OF_ORDER_ACK`, `UNKNOWN_PERSON`, `ENROLLMENT_FAILURE`, etc.) or reset demo data deterministically.
 
 ## Available Scripts
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Start Vite local development server (mock data mode) |
-| `npm run typecheck` | Run TypeScript strict check (`tsc --noEmit`) |
-| `npm run lint` | Run ESLint (includes architectural layer-boundary rules) |
-| `npm run format:check` | Verify Prettier formatting |
+| `npm run dev` | Start Vite local development server (mock simulation mode) |
+| `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
+| `npm run lint` | ESLint (includes 4-layer architecture boundary rules) |
+| `npm run format:check` | Prettier formatting check |
 | `npm run test` | Run all Vitest suites (`unit`, `component`, `contracts`) |
-| `npm run test:unit` | Run pure Domain & service unit tests |
-| `npm run test:component` | Run React Testing Library component tests |
-| `npm run test:contracts` | Run Ajv JSON Schema contract tests |
-| `npm run test:e2e` | Run Playwright E2E & responsive visual tests |
+| `npm run test:e2e` | Run Playwright E2E suite (serves pre-built `dist-demo/`) |
 | `npm run build` | Production build (refuses `VITE_DATA_PROVIDER=mock`) |
 | `npm run build:demo` | Explicit demo artifact build (`dist-demo/`, clearly labeled) |
-| `npm run verify:docs` | Run Phase 0 specification consistency checks |
 
-## Mock Mode & Production Safety
-- In development (`npm run dev`), `MockDataProvider` and `MockFaceServiceProvider` are active with a permanent **DEMO MODE — SIMULATED DATA** banner.
-- Production builds (`npm run build`) **refuse** `VITE_DATA_PROVIDER=mock` at build time (`vite.config.ts`) and fail safely at runtime (`providerFactory.ts`) when no real `FirebaseDataProvider` is configured.
-- Remote door unlocking is excluded from MVP (`SYS-FR-017`, `SEC-007`), and biometric images/embeddings are strictly prohibited in all cloud-facing schemas (`SYS-NFR-004`, `SEC-006`).
+## Safety & Isolation Guarantees
+- Permanent **DEMO MODE — SIMULATED DATA** banner in development and demo builds.
+- Production builds (`npm run build`) refuse `VITE_DATA_PROVIDER=mock` and fail safely if no real `FirebaseDataProvider` is configured.
+- Remote door unlocking is excluded (`SYS-FR-017`, `SEC-007`); door position & lock state stay `UNKNOWN` without physical feedback.
+- No facial images or biometric embeddings are collected, processed, stored, or exported (`SYS-NFR-004`, `SEC-006`).
 
-## Documentation
-- [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) — Approved Phase 0 specification baseline (`V0.1.1-dev` → `V0.2-dev`)
-- [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) — Modular 4-layer frontend architecture
-- [docs/PHASE_1_IMPLEMENTATION.md](docs/PHASE_1_IMPLEMENTATION.md) — Phase 1 technical implementation notes
-- [reports/phase-1/GATE_1_REPORT.md](reports/phase-1/GATE_1_REPORT.md) — Phase 1 Gate evaluation
+## Documentation & Reports
+- [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) — Approved specification baseline
+- [docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md) — Phase 2 technical summary
+- [reports/phase-2/GATE_2_REPORT.md](reports/phase-2/GATE_2_REPORT.md) — Gate 2 evaluation
+- [reports/phase-2/VERIFICATION_DEBT.md](reports/phase-2/VERIFICATION_DEBT.md) — Carried-forward Phase 1/2 verification debt

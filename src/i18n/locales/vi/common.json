@@ -7,6 +7,16 @@
     "skipToContent": "Bỏ qua đến nội dung chính",
     "version": "Phiên bản"
   },
+  "common": {
+    "all": "Tất cả",
+    "search": "Tìm kiếm...",
+    "filterStatus": "Lọc theo trạng thái",
+    "exportCsv": "Xuất CSV"
+  },
+  "demo": {
+    "scenarioLabel": "Kịch bản mô phỏng (Dev only)",
+    "reset": "Đặt lại dữ liệu demo"
+  },
   "nav": {
     "groups": {
       "monitoring": "Giám sát",
@@ -83,6 +93,15 @@
     "readOnlyDoor": "Mở khóa cửa từ xa không được hỗ trợ trong phiên bản MVP.",
     "viewDetails": "Xem chi tiết"
   },
+  "devices": {
+    "pageDescription": "Điều khiển đèn 12V và quạt 12V mô phỏng theo vòng đời lệnh chuẩn (PENDING → SENT → terminal).",
+    "filterByType": "Lọc theo loại thiết bị",
+    "commandRejected": "Lệnh bị từ chối",
+    "stateSummary": "Tổng hợp trạng thái thiết bị",
+    "connection": "Kết nối",
+    "commandSimulator": "Mô phỏng kịch bản lệnh",
+    "commandHistory": "Lịch sử lệnh của thiết bị"
+  },
   "sensor": {
     "invalidReading": "Dữ liệu đo không hợp lệ",
     "unavailableReading": "Chưa có dữ liệu",
@@ -91,17 +110,123 @@
     "motionClear": "Không có chuyển động",
     "measuredAt": "Thời điểm đo"
   },
+  "environment": {
+    "pageDescription": "Giám sát nhiệt độ (°C), độ ẩm (%) DHT22 và chuyển động HC-SR501 PIR bằng dữ liệu mô phỏng.",
+    "simulateSample": "Mô phỏng mẫu cảm biến mới",
+    "validOnlyNote": "Thống kê tính từ các mẫu hợp lệ (loại trừ mẫu INVALID và dữ liệu thiếu).",
+    "missingGapNote": "Khoảng trống dữ liệu hiển thị đúng là khoảng trống (không nội suy hay gán 0)."
+  },
+  "security": {
+    "pageDescription": "Trung tâm an ninh mô phỏng tách biệt 5 sự kiện độc lập.",
+    "simulateAccepted": "Mô phỏng nhận diện hợp lệ",
+    "simulateRejected": "Mô phỏng người lạ (từ chối)",
+    "hardwareLimitationNote": "Phần cứng khóa cửa và cảm biến phản hồi cửa/khóa đang ở trạng thái TBD (ADR-005/006). Nhận diện hợp lệ không chứng minh cửa đã mở.",
+    "doorPosition": "Vị trí cửa vật lý",
+    "lockState": "Trạng thái khóa vật lý",
+    "recentEvents": "Sự kiện nhận diện & ra vào gần đây",
+    "fiveFactsNote": "5 cột độc lập: Nhận diện · Phân quyền · Cơ cấu chấp hành · Vị trí cửa · Trạng thái khóa."
+  },
+  "faces": {
+    "pageDescription": "Quản lý metadata người dùng khuôn mặt (mô phỏng; không thu thập ảnh hay vector đặc trưng).",
+    "requestEnrollment": "Yêu cầu đăng ký khuôn mặt",
+    "simulatedReadinessNote": "Dữ liệu hiện tại là mô phỏng. Tích hợp FaceService thật bị chặn đến Phase 5 (DEP-01).",
+    "enrollmentWizardTitle": "Yêu cầu đăng ký khuôn mặt cục bộ trên Raspberry Pi",
+    "enrollmentWizardDesc": "Người dùng phải đứng trực tiếp trước camera USB của Raspberry Pi sau khi gửi yêu cầu.",
+    "displayName": "Tên hiển thị",
+    "consentCheckbox": "Tôi xác nhận người được đăng ký đã đồng ý thu thập đặc trưng khuôn mặt cục bộ (SEC-016).",
+    "noProgressFabricationNote": "Tiến độ từng góc mặt (pose) là tùy chọn (DEP-FE-02) và không được giả lập ở phiên bản này.",
+    "submitEnroll": "Gửi yêu cầu đăng ký",
+    "registeredUsers": "Danh sách người dùng khuôn mặt (Metadata)",
+    "activate": "Kích hoạt",
+    "deactivate": "Tạm khóa",
+    "delete": "Xóa",
+    "requestHistory": "Lịch sử yêu cầu gửi tới Raspberry Pi",
+    "deleteConfirmTitle": "Xác nhận xóa dữ liệu khuôn mặt",
+    "deleteConfirmDesc": "Yêu cầu xóa sẽ chuyển sang PENDING_DELETION và chỉ hoàn tất sau khi Raspberry Pi xác nhận xóa cục bộ."
+  },
+  "access": {
+    "pageDescription": "Bảng lịch sử ra vào tách biệt 5 sự kiện độc lập (dữ liệu mô phỏng).",
+    "unrecognized": "Người lạ"
+  },
+  "users": {
+    "pageDescription": "Quản lý người dùng ứng dụng (mô phỏng; bảo vệ quản trị viên cuối cùng).",
+    "createUser": "Thêm người dùng mô phỏng",
+    "simulatedAccountNote": "Tài khoản mô phỏng cục bộ; không thu thập mật khẩu thật và không tạo tài khoản Firebase.",
+    "recentAudit": "Nhật ký kiểm toán gần đây"
+  },
+  "automation": {
+    "pageDescription": "Cấu hình và mô phỏng kịch bản tự động hóa (cấm hành động điều khiển khóa cửa).",
+    "createRule": "Tạo luật tự động",
+    "scopeNote": "Chỉ hỗ trợ đèn/quạt và thông báo. ADR-014 (nơi chạy luật) vẫn đang ở trạng thái PROPOSED.",
+    "simulateRun": "Chạy thử mô phỏng"
+  },
+  "notifications": {
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "markRead": "Đã đọc",
+    "demoMode": {
+      "title": "Hệ thống đang chạy chế độ mô phỏng",
+      "body": "Toàn bộ trạng thái thiết bị, cảm biến và nhận diện đều là dữ liệu giả lập Phase 2."
+    },
+    "unknownPerson": {
+      "title": "Phát hiện người chưa đăng ký (Mô phỏng)",
+      "body": "Sự kiện nhận diện bị từ chối (below_threshold). Không đồng nghĩa xâm nhập thực tế."
+    },
+    "deviceOffline": {
+      "title": "Thiết bị ESP32-C3 ngoại tuyến (Mô phỏng)",
+      "body": "Mất kết nối tới node-esp32c3-01. Các lệnh điều khiển sẽ bị từ chối nhanh."
+    },
+    "gatewayOffline": {
+      "title": "Raspberry Pi Gateway ngoại tuyến (Mô phỏng)",
+      "body": "Mất kết nối tới gw-pi3b-01 và MQTT broker."
+    },
+    "commandFailed": {
+      "title": "Lệnh điều khiển thất bại (Mô phỏng)",
+      "body": "Thiết bị trả về lỗi thực thi HW_FAULT."
+    },
+    "commandTimeout": {
+      "title": "Lệnh điều khiển quá hạn phản hồi (TIMEOUT)",
+      "body": "Không nhận được xác nhận từ thiết bị trong thời gian ackDeadline."
+    },
+    "enrollmentFailed": {
+      "title": "Đăng ký khuôn mặt thất bại (Mô phỏng)",
+      "body": "Raspberry Pi trả về lỗi chất lượng ảnh LOW_QUALITY."
+    },
+    "automationTriggered": {
+      "title": "Luật tự động hóa đã chạy thử",
+      "body": "Kịch bản tự động hóa mô phỏng vừa được kích hoạt."
+    }
+  },
+  "diagnostics": {
+    "pageDescription": "Chẩn đoán kỹ thuật hệ thống — phân biệt rõ giá trị mô phỏng và thành phần chưa kết nối.",
+    "piPowerWarning": "Lưu ý kỹ thuật (ISSUE-03): Dữ liệu benchmark Phase 0 trên Pi 3B ghi nhận cờ sụt áp throttled=0x50005. Vấn đề nguồn Pi CHƯA được xác nhận khắc phục; các giá trị dưới đây chỉ là dữ liệu mô phỏng."
+  },
+  "logs": {
+    "pageDescription": "Nhật ký sự kiện hệ thống, lịch sử lệnh và nhật ký kiểm toán (mô phỏng; không ghi mật khẩu hay sinh trắc học)."
+  },
+  "settings": {
+    "pageDescription": "Tùy chọn giao diện, ngôn ngữ, hồ sơ mô phỏng và đặt lại dữ liệu demo.",
+    "appearance": "Giao diện & Ngôn ngữ",
+    "profile": "Hồ sơ người dùng (Mô phỏng)",
+    "simulationControls": "Điều khiển mô phỏng (Dev only)",
+    "simulationDesc": "Điều chỉnh độ trễ phản hồi mô phỏng hoặc khôi phục toàn bộ dữ liệu demo về trạng thái ban đầu.",
+    "about": "Thông tin hệ thống",
+    "resetConfirmTitle": "Đặt lại toàn bộ dữ liệu demo?",
+    "resetConfirmDesc": "Mọi thay đổi mô phỏng hiện tại sẽ trở về bộ dữ liệu khởi đầu."
+  },
   "dashboard": {
     "title": "Tổng quan hệ thống",
-    "description": "Bảng điều khiển minh họa nền tảng Phase 1 bằng dữ liệu giả lập.",
+    "description": "Bảng điều khiển Smart Home IoT đầy đủ trên bộ máy mô phỏng dùng chung (V0.3-dev).",
     "systemStatus": "Trạng thái hệ thống",
     "gatewayStatus": "Raspberry Pi Gateway",
     "esp32Status": "ESP32-C3 Node",
     "faceServiceStatus": "Dịch vụ nhận diện khuôn mặt",
-    "doorStatus": "Trạng thái cửa (Phần cứng TBD)",
+    "doorStatus": "Trạng thái cửa (TBD)",
+    "controllersOnline": "Bộ điều khiển trực tuyến",
+    "activeDevices": "Tải đang bật",
+    "unreadNotifications": "Thông báo chưa đọc",
     "environmentSection": "Cảm biến môi trường",
     "devicesSection": "Thiết bị điều khiển & cửa",
-    "telemetryChartTitle": "Biểu đồ nhiệt độ & độ ẩm (Dữ liệu mô phỏng)",
+    "telemetryChartTitle": "Xu hướng nhiệt độ & độ ẩm (Dữ liệu mô phỏng)",
     "recentActivity": "Hoạt động gần đây (Mô phỏng)",
     "temperature": "Nhiệt độ",
     "humidity": "Độ ẩm",
@@ -115,9 +240,9 @@
     "errorDescription": "Đã xảy ra lỗi khi truy xuất dữ liệu. Vui lòng thử lại.",
     "retry": "Thử lại",
     "offlineTitle": "Đang ngoại tuyến",
-    "offlineDescription": "Kết nối mạng hoặc máy chủ đang gián đoạn. Các nút điều khiển tạm thời bị vô hiệu hóa.",
+    "offlineDescription": "Kết nối mạng hoặc bộ điều khiển đang gián đoạn. Các nút điều khiển tạm thời bị vô hiệu hóa.",
     "permissionDeniedTitle": "Không có quyền truy cập",
-    "permissionDeniedDescription": "Vai trò hiện tại không có quyền xem trang này (lưu ý: chỉ kiểm tra UI mô phỏng ở Phase 1).",
+    "permissionDeniedDescription": "Vai trò hiện tại không có quyền xem trang này (lưu ý: chỉ kiểm tra UI mô phỏng ở Phase 2).",
     "backToOverview": "Quay về Tổng quan",
     "notFoundTitle": "404 — Không tìm thấy trang",
     "notFoundDescription": "Đường dẫn bạn truy cập không tồn tại trong hệ thống.",
@@ -130,19 +255,21 @@
     "typeToConfirm": "Nhập chính xác tên để xác nhận"
   },
   "placeholder": {
-    "phase1Notice": "Khung trang Phase 1 — Chức năng nghiệp vụ đầy đủ sẽ được triển khai ở Phase 2.",
+    "phase1Notice": "Chế độ mô phỏng — Xác thực thực tế với Firebase Auth thuộc Phase 3.",
     "facePrivacy": "Dữ liệu khuôn mặt được xử lý và lưu trữ cục bộ trên Raspberry Pi. Không tải ảnh hay vector đặc trưng lên đám mây."
   },
   "auth": {
     "loginTitle": "Đăng nhập Smart Home IoT",
-    "loginSubtitle": "Giao diện khung xác thực Phase 1 (chưa kết nối Firebase Auth).",
+    "loginSubtitle": "Xác thực mô phỏng Phase 2 (chưa kết nối Firebase Authentication).",
+    "demoAccountSelect": "Chọn tài khoản demo (Mô phỏng)",
     "email": "Email",
     "password": "Mật khẩu",
     "signIn": "Đăng nhập (Mô phỏng)",
+    "logout": "Đăng xuất",
     "forgotLink": "Quên mật khẩu?",
     "forgotTitle": "Khôi phục mật khẩu",
-    "forgotSubtitle": "Nhập email để nhận hướng dẫn đặt lại mật khẩu (mô phỏng).",
-    "sendReset": "Gửi yêu cầu",
+    "forgotSubtitle": "Mô phỏng yêu cầu đặt lại mật khẩu (không gửi email thật).",
+    "sendReset": "Gửi yêu cầu (Mô phỏng)",
     "backToLogin": "Quay lại đăng nhập"
   }
 }

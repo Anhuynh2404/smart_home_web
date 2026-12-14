@@ -7,6 +7,16 @@
     "skipToContent": "Skip to main content",
     "version": "Version"
   },
+  "common": {
+    "all": "All",
+    "search": "Search...",
+    "filterStatus": "Filter by status",
+    "exportCsv": "Export CSV"
+  },
+  "demo": {
+    "scenarioLabel": "Simulation scenario (Dev only)",
+    "reset": "Reset Demo Data"
+  },
   "nav": {
     "groups": {
       "monitoring": "Monitoring",
@@ -83,6 +93,15 @@
     "readOnlyDoor": "Remote door unlocking is excluded from the MVP.",
     "viewDetails": "View details"
   },
+  "devices": {
+    "pageDescription": "Simulated 12V lamp and fan control following the approved command lifecycle (PENDING → SENT → terminal).",
+    "filterByType": "Filter by device type",
+    "commandRejected": "Command rejected",
+    "stateSummary": "Device state summary",
+    "connection": "Connection",
+    "commandSimulator": "Command scenario simulator",
+    "commandHistory": "Device command history"
+  },
   "sensor": {
     "invalidReading": "Invalid measurement",
     "unavailableReading": "Unavailable",
@@ -91,14 +110,120 @@
     "motionClear": "No motion",
     "measuredAt": "Measured at"
   },
+  "environment": {
+    "pageDescription": "Simulated DHT22 temperature (°C), humidity (%) and HC-SR501 PIR motion monitoring.",
+    "simulateSample": "Simulate new sensor sample",
+    "validOnlyNote": "Statistics are computed strictly from valid samples (excluding INVALID and missing readings).",
+    "missingGapNote": "Missing telemetry is rendered as explicit gaps (never zero or fabricated interpolation)."
+  },
+  "security": {
+    "pageDescription": "Simulated Security Center preserving five independent security facts.",
+    "simulateAccepted": "Simulate accepted recognition",
+    "simulateRejected": "Simulate unrecognized rejection",
+    "hardwareLimitationNote": "Door lock actuator and physical feedback sensors remain TBD (ADR-005/006). Accepted recognition does not prove the door opened.",
+    "doorPosition": "Physical door position",
+    "lockState": "Physical lock state",
+    "recentEvents": "Recent recognition & access events",
+    "fiveFactsNote": "5 independent columns: Recognition · Authorization · Actuator · Door Position · Lock State."
+  },
+  "faces": {
+    "pageDescription": "Face user metadata management (simulated; no face images or biometric embeddings).",
+    "requestEnrollment": "Request Face Enrollment",
+    "simulatedReadinessNote": "Current data is simulated. Real FaceService integration remains blocked until Phase 5 (DEP-01).",
+    "enrollmentWizardTitle": "Request Local Raspberry Pi Face Enrollment",
+    "enrollmentWizardDesc": "The subject must stand in front of the Raspberry Pi USB camera after submitting this request.",
+    "displayName": "Display Name",
+    "consentCheckbox": "I confirm the subject has provided explicit consent for local biometric enrollment (SEC-016).",
+    "noProgressFabricationNote": "Pose-by-pose progress is optional (DEP-FE-02) and is not fabricated in this version.",
+    "submitEnroll": "Submit Enrollment Request",
+    "registeredUsers": "Registered Face Users (Metadata)",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete",
+    "requestHistory": "Raspberry Pi Request History",
+    "deleteConfirmTitle": "Confirm Face Data Deletion",
+    "deleteConfirmDesc": "Deletion enters PENDING_DELETION and completes only after Raspberry Pi confirms local removal."
+  },
+  "access": {
+    "pageDescription": "Interactive access history separating 5 independent security facts (simulated data).",
+    "unrecognized": "Unrecognized"
+  },
+  "users": {
+    "pageDescription": "Simulated application user management with last-administrator protection.",
+    "createUser": "Create Simulated User",
+    "simulatedAccountNote": "Local simulated account only; no real passwords collected and no Firebase user created.",
+    "recentAudit": "Recent Audit History"
+  },
+  "automation": {
+    "pageDescription": "Configure and preview simulated automation rules (door lock actions strictly prohibited).",
+    "createRule": "Create Automation Rule",
+    "scopeNote": "Supports lamp/fan commands and notifications only. ADR-014 (execution location) remains PROPOSED.",
+    "simulateRun": "Simulate Run"
+  },
+  "notifications": {
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark read",
+    "demoMode": {
+      "title": "System running in Demo Mode",
+      "body": "All device, sensor, and recognition records are Phase 2 simulated data."
+    },
+    "unknownPerson": {
+      "title": "Unrecognized person event (Simulated)",
+      "body": "Recognition was rejected (below_threshold). Does not imply a confirmed intrusion."
+    },
+    "deviceOffline": {
+      "title": "ESP32-C3 device offline (Simulated)",
+      "body": "Lost connectivity to node-esp32c3-01. Commands will fail fast."
+    },
+    "gatewayOffline": {
+      "title": "Raspberry Pi Gateway offline (Simulated)",
+      "body": "Lost connectivity to gw-pi3b-01 and local MQTT broker."
+    },
+    "commandFailed": {
+      "title": "Device command failed (Simulated)",
+      "body": "Controller reported execution fault HW_FAULT."
+    },
+    "commandTimeout": {
+      "title": "Device command timed out (TIMEOUT)",
+      "body": "No execution acknowledgement received before ackDeadline."
+    },
+    "enrollmentFailed": {
+      "title": "Face enrollment failed (Simulated)",
+      "body": "Raspberry Pi returned LOW_QUALITY."
+    },
+    "automationTriggered": {
+      "title": "Automation rule preview executed",
+      "body": "A simulated automation rule was triggered."
+    }
+  },
+  "diagnostics": {
+    "pageDescription": "Engineering diagnostics distinguishing simulated values from unconnected integrations.",
+    "piPowerWarning": "Engineering note (ISSUE-03): Phase 0 Pi 3B benchmarks showed under-voltage flag throttled=0x50005. The Pi power issue is NOT resolved; values below are simulated only."
+  },
+  "logs": {
+    "pageDescription": "System event logs, command history, and audit logs (simulated; no credentials or biometrics)."
+  },
+  "settings": {
+    "pageDescription": "Appearance, language, simulated profile, and deterministic demo data reset.",
+    "appearance": "Appearance & Language",
+    "profile": "User Profile (Simulated)",
+    "simulationControls": "Simulation Controls (Dev only)",
+    "simulationDesc": "Adjust simulated acknowledgement latency or reset all demo data deterministically.",
+    "about": "About Smart Home IoT",
+    "resetConfirmTitle": "Reset all demo data?",
+    "resetConfirmDesc": "All simulated changes will be restored to the deterministic initial dataset."
+  },
   "dashboard": {
     "title": "System Overview",
-    "description": "Representative Phase 1 foundation dashboard using simulated data.",
+    "description": "Complete Smart Home IoT dashboard powered by the shared mock simulation engine (V0.3-dev).",
     "systemStatus": "System Status",
     "gatewayStatus": "Raspberry Pi Gateway",
     "esp32Status": "ESP32-C3 Node",
     "faceServiceStatus": "Face Recognition Service",
-    "doorStatus": "Door Status (Hardware TBD)",
+    "doorStatus": "Door Status (TBD)",
+    "controllersOnline": "Controllers online",
+    "activeDevices": "Active loads",
+    "unreadNotifications": "Unread notifications",
     "environmentSection": "Environmental Sensors",
     "devicesSection": "Controllable Devices & Door",
     "telemetryChartTitle": "Temperature & Humidity Trend (Simulated Data)",
@@ -115,9 +240,9 @@
     "errorDescription": "An error occurred while fetching data. Please try again.",
     "retry": "Retry",
     "offlineTitle": "Offline",
-    "offlineDescription": "Network or server connection is interrupted. Device controls are temporarily disabled.",
+    "offlineDescription": "Network or controller connection is interrupted. Device controls are temporarily disabled.",
     "permissionDeniedTitle": "Access Denied",
-    "permissionDeniedDescription": "Your current role cannot view this page (note: simulated UI guard only in Phase 1).",
+    "permissionDeniedDescription": "Your current role cannot view this page (note: simulated UI guard only in Phase 2).",
     "backToOverview": "Back to Overview",
     "notFoundTitle": "404 — Page Not Found",
     "notFoundDescription": "The requested route does not exist in this application.",
@@ -130,19 +255,21 @@
     "typeToConfirm": "Type the exact name to confirm"
   },
   "placeholder": {
-    "phase1Notice": "Phase 1 Page Shell — Full business workflows will be implemented in Phase 2.",
+    "phase1Notice": "Simulated mode — real Firebase Authentication belongs to Phase 3.",
     "facePrivacy": "Face data is processed and stored locally on the Raspberry Pi. No face images or embeddings are uploaded to the cloud."
   },
   "auth": {
     "loginTitle": "Sign in to Smart Home IoT",
-    "loginSubtitle": "Phase 1 authentication layout shell (Firebase Auth scheduled for Phase 3).",
+    "loginSubtitle": "Phase 2 simulated authentication (Firebase Auth scheduled for Phase 3).",
+    "demoAccountSelect": "Select Demo Account (Simulated)",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign In (Simulated)",
+    "logout": "Sign Out",
     "forgotLink": "Forgot password?",
     "forgotTitle": "Password Recovery",
-    "forgotSubtitle": "Enter your email to request a password reset (simulated).",
-    "sendReset": "Send Request",
+    "forgotSubtitle": "Simulated password reset interface (no real emails sent).",
+    "sendReset": "Send Request (Simulated)",
     "backToLogin": "Back to Login"
   }
 }

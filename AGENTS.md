@@ -4,7 +4,7 @@ Read [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) first. The specification files i
 
 ## 1. Project & Scope
 
-- **Project:** Smart Home IoT – Smart Home Management Website (`V0.2-dev` in Phase 1; Phase 0 baseline `V0.1.1-dev` Gate 0 CLOSED/PASS on 2026-12-14).
+- **Project:** Smart Home IoT – Smart Home Management Website (`V0.3-dev` in Phase 2; Phase 0 baseline `V0.1.1-dev` Gate 0 CLOSED/PASS; Phase 1 `V0.2-dev` transitioned `AUTHORIZED WITH WAIVER` on 2026-12-14).
 - **Current Scope:** **WEBSITE ONLY** (plus shared Firebase backend and IoT Gateway integration contracts designed to be reusable by a future Android app).
 - **Out of Scope Now:** Android/iOS native apps (`docs/ANDROID_SPEC.md` is preserved as `DEFERRED`). Do not generate mobile app source code.
 - **Communication:** Report and communicate with the user in **Vietnamese**; use standard **English** for source code, technical identifiers, architecture components, and engineering terminology.

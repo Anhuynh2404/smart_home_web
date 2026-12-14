@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import {
@@ -9,22 +9,26 @@ import {
   ChevronRight,
   Cpu,
   FileText,
+  FlaskConical,
   History,
   Home,
   LayoutDashboard,
+  LogOut,
   Menu,
+  Monitor,
   Moon,
+  RotateCcw,
   ScanFace,
   Settings,
   Shield,
   Sliders,
   Sun,
-  Monitor,
   Users,
   Workflow,
   X,
 } from 'lucide-react';
 import type { Locale, ThemePreference, UserRole } from '@/domain/entities';
+import type { SimulationScenario } from '@/domain/contracts/providers';
 import { canAccessRoute } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { StatusBadge } from '@/shared/components/StatusBadge';
@@ -77,6 +81,24 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const SCENARIOS: SimulationScenario[] = [
+  'NORMAL',
+  'ESP32_OFFLINE',
+  'RASPBERRY_PI_OFFLINE',
+  'MQTT_DISCONNECTED',
+  'FACE_SERVICE_UNAVAILABLE',
+  'SENSOR_STALE',
+  'SENSOR_INVALID',
+  'COMMAND_SUCCESS',
+  'COMMAND_FAILURE',
+  'COMMAND_TIMEOUT',
+  'LATE_ACK',
+  'DUPLICATE_ACK',
+  'OUT_OF_ORDER_ACK',
+  'UNKNOWN_PERSON',
+  'ENROLLMENT_FAILURE',
+];
+
 function getPageTitleKey(pathname: string): string {
   if (pathname === '/') return 'nav.overview';
   if (pathname.startsWith('/devices/')) return 'nav.deviceDetail';
@@ -90,7 +112,19 @@ function getPageTitleKey(pathname: string): string {
 export function AppShell() {
   const { t } = useTranslation();
   const location = useLocation();
-  const { theme, setTheme, locale, setLocale, mockRole, setMockRole, providers } = useAppContext();
+  const navigate = useNavigate();
+  const {
+    theme,
+    setTheme,
+    locale,
+    setLocale,
+    mockRole,
+    setMockRole,
+    mockLogout,
+    providers,
+    simulation,
+    simState,
+  } = useAppContext();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -99,6 +133,13 @@ export function AppShell() {
   }, [location.pathname]);
 
   const titleKey = getPageTitleKey(location.pathname);
+  const unreadCount = simState.notifications.filter((n) => !n.read).length;
+  const overallStatus =
+    simState.diagnostics.gateway.status === 'ONLINE' &&
+    simState.diagnostics.nodes['node-esp32c3-01']?.status === 'ONLINE' &&
+    simState.diagnostics.gateway.mqttBrokerUp
+      ? 'ONLINE'
+      : 'OFFLINE';
 
   const renderNavLinks = (isCollapsed: boolean) => (
     <nav aria-label="Main navigation" className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
@@ -149,7 +190,6 @@ export function AppShell() {
                   </Tooltip.Root>
                 );
               }
-
               return link;
             })}
           </div>
@@ -207,7 +247,7 @@ export function AppShell() {
           {!collapsed && (
             <div className="border-t border-border p-3 text-xs text-muted-foreground">
               <p>
-                {t('app.version')}: <span className="font-mono">V0.2-dev</span>
+                {t('app.version')}: <span className="font-mono">V0.3-dev</span>
               </p>
             </div>
           )}
@@ -245,13 +285,44 @@ export function AppShell() {
 
         {/* Main column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Demo / Simulated Data banner */}
+          {/* Demo / Simulated Data banner + Development-only Demo Control Panel */}
           {providers.mode === 'mock' && (
             <div
               data-testid="demo-mode-banner"
-              className="border-b border-warning/30 bg-warning-bg px-3 py-1.5 text-center text-xs font-semibold text-warning"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-warning/30 bg-warning-bg px-3 py-1.5 text-xs text-warning"
             >
-              {providers.isDemoArtifact ? t('app.demoArtifactBanner') : t('app.demoBanner')}
+              <div className="flex items-center gap-1.5 font-semibold">
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {providers.isDemoArtifact ? t('app.demoArtifactBanner') : t('app.demoBanner')}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <label htmlFor="demo-scenario-select" className="sr-only">
+                  {t('demo.scenarioLabel')}
+                </label>
+                <select
+                  id="demo-scenario-select"
+                  aria-label={t('demo.scenarioLabel')}
+                  value={simState.scenario}
+                  onChange={(e) => simulation.setScenario(e.target.value as SimulationScenario)}
+                  className="h-7 rounded border border-warning/40 bg-surface px-2 font-mono text-[11px] text-foreground"
+                >
+                  {SCENARIOS.map((sc) => (
+                    <option key={sc} value={sc}>
+                      {sc}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => simulation.reset()}
+                  className="inline-flex h-7 items-center gap-1 rounded border border-warning/40 bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-muted"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  {t('demo.reset')}
+                </button>
+              </div>
             </div>
           )}
 
@@ -267,19 +338,16 @@ export function AppShell() {
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground sm:text-base">
-                  {t(titleKey)}
-                </p>
-              </div>
+              <p className="truncate text-sm font-semibold text-foreground sm:text-base">
+                {t(titleKey)}
+              </p>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="hidden sm:block" title="Simulated connection status">
-                <StatusBadge status="ONLINE" />
+              <div className="hidden sm:block">
+                <StatusBadge status={overallStatus} />
               </div>
 
-              {/* Simulated Role switcher (Phase 1 UI demo only) */}
               <select
                 aria-label={t('role.mockSelectorLabel')}
                 value={mockRole}
@@ -291,7 +359,6 @@ export function AppShell() {
                 <option value="VIEWER">{t('role.VIEWER')} (Sim)</option>
               </select>
 
-              {/* Language switcher */}
               <select
                 aria-label={t('language.label')}
                 value={locale}
@@ -302,7 +369,6 @@ export function AppShell() {
                 <option value="en">EN</option>
               </select>
 
-              {/* Theme switcher */}
               <div className="flex items-center rounded-md border border-border-strong bg-canvas p-0.5">
                 {(
                   [
@@ -335,8 +401,28 @@ export function AppShell() {
                 className="relative flex h-9 w-9 items-center justify-center rounded-md text-secondary-foreground hover:bg-muted hover:text-foreground"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-warning" />
+                {unreadCount > 0 && (
+                  <span
+                    data-testid="topbar-unread-count"
+                    className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white"
+                  >
+                    {unreadCount}
+                  </span>
+                )}
               </Link>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('auth.logout')}
+                onClick={() => {
+                  mockLogout();
+                  navigate('/login');
+                }}
+                className="h-9 w-9"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </Button>
             </div>
           </header>
 

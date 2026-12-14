@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   define: {
-    __APP_VERSION__: JSON.stringify('V0.2-dev'),
+    __APP_VERSION__: JSON.stringify('V0.3-dev'),
     __BUILD_MODE__: JSON.stringify('test'),
   },
   test: {

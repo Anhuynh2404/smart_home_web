@@ -7,6 +7,7 @@ export default {
       colors: {
         canvas: 'var(--bg-canvas)',
         surface: 'var(--bg-surface)',
+        tile: 'var(--bg-tile)',
         muted: {
           DEFAULT: 'var(--bg-muted)',
           foreground: 'var(--fg-muted)',
@@ -24,6 +25,10 @@ export default {
         primary: {
           DEFAULT: 'var(--primary)',
           foreground: 'var(--primary-fg)',
+        },
+        sage: {
+          DEFAULT: 'var(--sage)',
+          foreground: 'var(--sage-fg)',
         },
         accent: {
           DEFAULT: 'var(--accent)',
@@ -52,7 +57,8 @@ export default {
       },
       fontFamily: {
         sans: [
-          'Inter',
+          '"Be Vietnam Pro"',
+          '"Plus Jakarta Sans"',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',

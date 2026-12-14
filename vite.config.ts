@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const dataProvider = env.VITE_DATA_PROVIDER || (command === 'serve' || mode === 'demo' ? 'mock' : 'firebase');
+  const dataProvider =
+    env.VITE_DATA_PROVIDER || (command === 'serve' || mode === 'demo' ? 'mock' : 'firebase');
 
   // SYS-CON-007 & WEB-FR-030: Production builds MUST refuse mock mode
   if (command === 'build' && mode === 'production' && dataProvider === 'mock') {

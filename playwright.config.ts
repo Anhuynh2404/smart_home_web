@@ -6,7 +6,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 2,
-  reporter: [['list'], ['json', { outputFile: 'reports/phase-1/evidence/playwright-results.json' }]],
+  reporter: [
+    ['list'],
+    ['json', { outputFile: 'reports/phase-1/evidence/playwright-results.json' }],
+  ],
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',

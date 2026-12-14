@@ -31,9 +31,18 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            { group: ['react', 'react-*'], message: 'Domain layer must remain independent of React.' },
-            { group: ['firebase', 'firebase/*'], message: 'Domain layer must remain independent of Firebase.' },
-            { group: ['@/data/*', '@/features/*', '@/app/*', '@/shared/components/*'], message: 'Domain layer cannot import outer layers.' },
+            {
+              group: ['react', 'react-*'],
+              message: 'Domain layer must remain independent of React.',
+            },
+            {
+              group: ['firebase', 'firebase/*'],
+              message: 'Domain layer must remain independent of Firebase.',
+            },
+            {
+              group: ['@/data/*', '@/features/*', '@/app/*', '@/shared/components/*'],
+              message: 'Domain layer cannot import outer layers.',
+            },
           ],
         },
       ],
@@ -47,7 +56,10 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            { group: ['firebase', 'firebase/*'], message: 'UI/App layers must not import Firebase directly; use DataProvider.' },
+            {
+              group: ['firebase', 'firebase/*'],
+              message: 'UI/App layers must not import Firebase directly; use DataProvider.',
+            },
           ],
         },
       ],

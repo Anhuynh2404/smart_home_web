@@ -69,8 +69,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = React.useState<ThemePreference>(getInitialTheme);
   const [systemTheme, setSystemTheme] = React.useState<'light' | 'dark'>(resolveSystemTheme);
   const [mockRole, setMockRoleState] = React.useState<UserRole>(getInitialMockRole);
-  const [isMockAuthenticated, setIsMockAuthenticated] =
-    React.useState<boolean>(getInitialMockAuth);
+  const [isMockAuthenticated, setIsMockAuthenticated] = React.useState<boolean>(getInitialMockAuth);
   const [providers] = React.useState<ProviderBundle>(() => createProviderBundle());
 
   const simState = React.useSyncExternalStore(

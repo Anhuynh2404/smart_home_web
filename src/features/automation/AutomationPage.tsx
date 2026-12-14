@@ -21,7 +21,7 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function AutomationPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simulation, simState } = useAppContext();
+  const { mockRole, locale, dataProvider, demoController, appData } = useAppContext();
 
   const [showForm, setShowForm] = React.useState(false);
   const [name, setName] = React.useState('');
@@ -56,13 +56,17 @@ export function AutomationPage() {
     );
   }
 
+  if (!dataProvider || !appData) {
+    return <ErrorState title={t('states.providerUnavailableTitle')} />;
+  }
+
   const canManage = hasCapability(mockRole, 'MANAGE_AUTOMATION');
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setErrMsg(null);
-    try {
-      simulation.upsertAutomation(
+    void dataProvider
+      .upsertAutomation(
         {
           name: name.trim(),
           enabled: false,
@@ -86,12 +90,14 @@ export function AutomationPage() {
           offlinePolicy: 'GATEWAY',
         },
         mockRole
-      );
-      setName('');
-      setShowForm(false);
-    } catch (err) {
-      setErrMsg(err instanceof Error ? err.message : 'ERROR');
-    }
+      )
+      .then(() => {
+        setName('');
+        setShowForm(false);
+      })
+      .catch((err: unknown) => {
+        setErrMsg(err instanceof Error ? err.message : 'ERROR');
+      });
   };
 
   return (
@@ -204,11 +210,11 @@ export function AutomationPage() {
         </Card>
       )}
 
-      {simState.automations.length === 0 ? (
+      {appData.automations.length === 0 ? (
         <EmptyState />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {simState.automations.map((rule) => (
+          {appData.automations.map((rule) => (
             <Card key={rule.ruleId}>
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
@@ -242,31 +248,36 @@ export function AutomationPage() {
                       size="sm"
                       variant="outline"
                       onClick={() =>
-                        simulation.upsertAutomation({ ...rule, enabled: !rule.enabled }, mockRole)
+                        void dataProvider.upsertAutomation(
+                          { ...rule, enabled: !rule.enabled },
+                          mockRole
+                        )
                       }
                     >
                       {rule.enabled ? t('faces.deactivate') : t('faces.activate')}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        setErrMsg(null);
-                        try {
-                          simulation.simulateAutomationRun(rule.ruleId, mockRole);
-                        } catch (err) {
-                          setErrMsg(err instanceof Error ? err.message : 'ERROR');
-                        }
-                      }}
-                    >
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t('automation.simulateRun')}
-                    </Button>
+                    {demoController && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setErrMsg(null);
+                          try {
+                            demoController.simulateAutomationRun(rule.ruleId, mockRole);
+                          } catch (err) {
+                            setErrMsg(err instanceof Error ? err.message : 'ERROR');
+                          }
+                        }}
+                      >
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t('automation.simulateRun')}
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="destructive"
                       aria-label={`Delete ${rule.name}`}
-                      onClick={() => simulation.deleteAutomation(rule.ruleId, mockRole)}
+                      onClick={() => void dataProvider.deleteAutomation(rule.ruleId, mockRole)}
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>

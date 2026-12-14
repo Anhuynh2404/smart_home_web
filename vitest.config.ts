@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   define: {
-    __APP_VERSION__: JSON.stringify('V0.3-dev'),
+    __APP_VERSION__: JSON.stringify('V0.3.1-dev'),
     __BUILD_MODE__: JSON.stringify('test'),
   },
   test: {
@@ -20,7 +20,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     include: [
-      'tests/unit/**/*.test.ts',
+      'tests/unit/**/*.test.{ts,tsx}',
       'tests/component/**/*.test.tsx',
       'tests/contracts/**/*.test.ts',
     ],

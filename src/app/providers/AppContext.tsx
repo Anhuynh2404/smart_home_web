@@ -1,12 +1,14 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Locale, ThemePreference, UserRole } from '@/domain/entities';
+import type {
+  AppDataSnapshot,
+  DataProvider,
+  DemoSimulationController,
+  FaceDataSnapshot,
+  FaceServiceProvider,
+} from '@/domain/contracts/providers';
 import { createProviderBundle, type ProviderBundle } from '@/data/providers/providerFactory';
-import {
-  sharedSimulationEngine,
-  type MockSimulationEngine,
-  type SimulationState,
-} from '@/data/mocks/simulationEngine';
 import { persistLocale } from '@/i18n';
 
 export const THEME_STORAGE_KEY = 'smarthome.theme';
@@ -27,11 +29,17 @@ interface AppContextValue {
   mockLogin: (role: UserRole) => void;
   mockLogout: () => void;
   providers: ProviderBundle;
-  simulation: MockSimulationEngine;
-  simState: SimulationState;
+  dataProvider: DataProvider | null;
+  faceServiceProvider: FaceServiceProvider | null;
+  demoController: DemoSimulationController | null;
+  appData: AppDataSnapshot | null;
+  faceData: FaceDataSnapshot | null;
 }
 
 const AppContext = React.createContext<AppContextValue | null>(null);
+
+const NOOP_SUBSCRIBE = () => () => {};
+const NULL_SNAPSHOT = () => null;
 
 function getInitialTheme(): ThemePreference {
   if (typeof window !== 'undefined') {
@@ -64,17 +72,31 @@ function resolveSystemTheme(): 'light' | 'dark' {
   return 'light';
 }
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({
+  children,
+  initialBundle,
+}: {
+  children: React.ReactNode;
+  initialBundle?: ProviderBundle;
+}) {
   const { i18n } = useTranslation();
   const [theme, setThemeState] = React.useState<ThemePreference>(getInitialTheme);
   const [systemTheme, setSystemTheme] = React.useState<'light' | 'dark'>(resolveSystemTheme);
   const [mockRole, setMockRoleState] = React.useState<UserRole>(getInitialMockRole);
   const [isMockAuthenticated, setIsMockAuthenticated] = React.useState<boolean>(getInitialMockAuth);
-  const [providers] = React.useState<ProviderBundle>(() => createProviderBundle());
+  const [providers] = React.useState<ProviderBundle>(() => initialBundle ?? createProviderBundle());
 
-  const simState = React.useSyncExternalStore(
-    (cb) => sharedSimulationEngine.subscribe(cb),
-    () => sharedSimulationEngine.getSnapshot()
+  const dp = providers.dataProvider;
+  const fp = providers.faceServiceProvider;
+
+  const appData = React.useSyncExternalStore<AppDataSnapshot | null>(
+    dp ? (cb) => dp.subscribe(cb) : NOOP_SUBSCRIBE,
+    dp ? () => dp.getSnapshot() : NULL_SNAPSHOT
+  );
+
+  const faceData = React.useSyncExternalStore<FaceDataSnapshot | null>(
+    fp ? (cb) => fp.subscribe(cb) : NOOP_SUBSCRIBE,
+    fp ? () => fp.getSnapshot() : NULL_SNAPSHOT
   );
 
   const resolvedTheme = theme === 'system' ? systemTheme : theme;
@@ -144,8 +166,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       mockLogin,
       mockLogout,
       providers,
-      simulation: sharedSimulationEngine,
-      simState,
+      dataProvider: dp,
+      faceServiceProvider: fp,
+      demoController: providers.demoController,
+      appData,
+      faceData,
     }),
     [
       theme,
@@ -159,7 +184,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       mockLogin,
       mockLogout,
       providers,
-      simState,
+      dp,
+      fp,
+      appData,
+      faceData,
     ]
   );
 

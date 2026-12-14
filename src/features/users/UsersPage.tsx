@@ -20,7 +20,7 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function UsersPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simulation, simState } = useAppContext();
+  const { mockRole, locale, dataProvider, appData } = useAppContext();
 
   const [search, setSearch] = React.useState('');
   const [roleFilter, setRoleFilter] = React.useState<'ALL' | UserRole>('ALL');
@@ -51,7 +51,11 @@ export function UsersPage() {
     );
   }
 
-  const filtered = simState.members.filter((m) => {
+  if (!dataProvider || !appData) {
+    return <ErrorState title={t('states.providerUnavailableTitle')} />;
+  }
+
+  const filtered = appData.members.filter((m) => {
     if (roleFilter !== 'ALL' && m.member.role !== roleFilter) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
@@ -61,19 +65,21 @@ export function UsersPage() {
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     setErrMsg(null);
-    try {
-      simulation.upsertSimulatedMember({
+    void dataProvider
+      .upsertMember({
         displayName: name,
         email,
         role,
         actorRole: mockRole,
+      })
+      .then(() => {
+        setName('');
+        setEmail('');
+        setShowCreate(false);
+      })
+      .catch((err: unknown) => {
+        setErrMsg(err instanceof Error ? err.message : 'ERROR');
       });
-      setName('');
-      setEmail('');
-      setShowCreate(false);
-    } catch (err) {
-      setErrMsg(err instanceof Error ? err.message : 'ERROR');
-    }
   };
 
   return (
@@ -181,17 +187,17 @@ export function UsersPage() {
                         value={item.member.role}
                         onChange={(e) => {
                           setErrMsg(null);
-                          try {
-                            simulation.upsertSimulatedMember({
+                          void dataProvider
+                            .upsertMember({
                               uid: item.member.uid,
                               displayName: item.displayName,
                               email: item.email,
                               role: e.target.value as UserRole,
                               actorRole: mockRole,
+                            })
+                            .catch((err: unknown) => {
+                              setErrMsg(err instanceof Error ? err.message : 'ERROR');
                             });
-                          } catch (err) {
-                            setErrMsg(err instanceof Error ? err.message : 'ERROR');
-                          }
                         }}
                         className="h-8 rounded border border-border-strong bg-canvas px-2 text-xs"
                       >
@@ -211,11 +217,11 @@ export function UsersPage() {
                         variant="outline"
                         onClick={() => {
                           setErrMsg(null);
-                          try {
-                            simulation.toggleMemberStatus(item.member.uid, mockRole);
-                          } catch (err) {
-                            setErrMsg(err instanceof Error ? err.message : 'ERROR');
-                          }
+                          void dataProvider
+                            .toggleMemberStatus(item.member.uid, mockRole)
+                            .catch((err: unknown) => {
+                              setErrMsg(err instanceof Error ? err.message : 'ERROR');
+                            });
                         }}
                       >
                         {item.member.status === 'ACTIVE'
@@ -236,7 +242,7 @@ export function UsersPage() {
           <CardTitle className="text-sm">{t('users.recentAudit')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-xs">
-          {simState.auditLogs.slice(0, 5).map((a) => (
+          {appData.auditLogs.slice(0, 5).map((a) => (
             <div
               key={a.auditId}
               className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-canvas px-3 py-2"

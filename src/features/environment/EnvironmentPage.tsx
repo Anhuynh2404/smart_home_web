@@ -42,10 +42,12 @@ function computeStats(values: number[]): { min: number; max: number; avg: number
 
 export function EnvironmentPage() {
   const { t } = useTranslation();
-  const { locale, simulation, simState } = useAppContext();
+  const { locale, demoController, appData } = useAppContext();
   const [range, setRange] = React.useState<TimeRange>('24h');
 
-  const { sensors, telemetrySeries, home, nowMs } = simState;
+  if (!appData) return <EmptyState />;
+
+  const { sensors, telemetrySeries, home, nowMs } = appData;
   const cutoff = nowMs - RANGE_HOURS[range] * 3600_000;
   const filteredSeries = telemetrySeries.filter((p) => p.ts >= cutoff);
 
@@ -92,13 +94,15 @@ export function EnvironmentPage() {
                 {r}
               </Button>
             ))}
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => simulation.simulateSensorSample(29.2, 58.4, 'MOTION')}
-            >
-              {t('environment.simulateSample')}
-            </Button>
+            {demoController && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => demoController.simulateSensorSample(29.2, 58.4, 'MOTION')}
+              >
+                {t('environment.simulateSample')}
+              </Button>
+            )}
           </div>
         }
       />

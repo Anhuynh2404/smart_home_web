@@ -60,6 +60,11 @@ export default tseslint.config(
               group: ['firebase', 'firebase/*'],
               message: 'UI/App layers must not import Firebase directly; use DataProvider.',
             },
+            {
+              group: ['@/data/mocks/*'],
+              message:
+                'UI/App layers must consume DataProvider/FaceServiceProvider abstractions, never mock implementations directly.',
+            },
           ],
         },
       ],

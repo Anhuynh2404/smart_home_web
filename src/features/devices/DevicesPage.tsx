@@ -12,27 +12,31 @@ import { ErrorState } from '@/shared/components/ErrorState';
 export function DevicesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { mockRole, simulation, simState } = useAppContext();
+  const { mockRole, dataProvider, appData } = useAppContext();
   const [filterType, setFilterType] = React.useState<'ALL' | 'LAMP' | 'FAN' | 'DOOR_LOCK'>('ALL');
   const [actionError, setActionError] = React.useState<string | null>(null);
 
+  if (!dataProvider || !appData) {
+    return <ErrorState title={t('states.providerUnavailableTitle')} />;
+  }
+
   const canControl = hasCapability(mockRole, 'CONTROL_DEVICES');
-  const { devices, commands, home, diagnostics, nowMs } = simState;
+  const { devices, commands, home, diagnostics, nowMs } = appData;
 
   const filtered = devices.filter((d) => filterType === 'ALL' || d.type === filterType);
 
   const handleRequestPower = (deviceId: string, power: PowerState) => {
     setActionError(null);
-    try {
-      simulation.sendDeviceCommand({
+    void dataProvider
+      .sendDeviceCommand({
         deviceId,
         power,
         clientRequestId: `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
         actorRole: mockRole,
+      })
+      .catch((err: unknown) => {
+        setActionError(err instanceof Error ? err.message : 'COMMAND_FAILED');
       });
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'COMMAND_FAILED');
-    }
   };
 
   return (

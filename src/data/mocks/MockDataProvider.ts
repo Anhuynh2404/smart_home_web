@@ -1,4 +1,9 @@
-import type { DataProvider, MockScenarioId } from '@/domain/contracts/providers';
+import type {
+  AppDataSnapshot,
+  DataProvider,
+  MockScenarioId,
+  SimulationScenario,
+} from '@/domain/contracts/providers';
 import type {
   AuditLogEntity,
   AutomationRuleEntity,
@@ -13,131 +18,162 @@ import type {
   SystemEventEntity,
   TelemetryPoint,
   UserProfile,
+  UserRole,
 } from '@/domain/entities';
-import { buildMockDataset, MOCK_NOW_MS, type MockDataset } from '@/data/mocks/scenarios';
+import { MockSimulationEngine } from '@/data/mocks/simulationEngine';
+
+function mapLegacyScenario(scenario: MockScenarioId): SimulationScenario {
+  switch (scenario) {
+    case 'device-offline':
+      return 'ESP32_OFFLINE';
+    case 'pi-offline':
+      return 'RASPBERRY_PI_OFFLINE';
+    case 'sensor-stale':
+      return 'SENSOR_STALE';
+    case 'sensor-invalid':
+      return 'SENSOR_INVALID';
+    case 'command-failed':
+      return 'COMMAND_FAILURE';
+    case 'command-timeout':
+      return 'COMMAND_TIMEOUT';
+    case 'recognition-rejected':
+      return 'UNKNOWN_PERSON';
+    case 'face-enroll-failed':
+      return 'ENROLLMENT_FAILURE';
+    default:
+      return 'NORMAL';
+  }
+}
 
 /**
- * Isolated MockDataProvider for Phase 1 & Phase 2 development.
- * Strictly prohibited in production builds (enforced by vite.config.ts & providerFactory.ts).
+ * Isolated MockDataProvider implementing the provider-independent DataProvider contract.
+ * Backed by MockSimulationEngine so all modules share one reactive state without coupling to the engine.
  */
 export class MockDataProvider implements DataProvider {
   public readonly mode = 'mock' as const;
   public readonly isSimulated = true;
-  private dataset: MockDataset;
+  private readonly engine: MockSimulationEngine;
 
-  constructor(scenario: MockScenarioId = 'normal-online') {
-    this.dataset = buildMockDataset(scenario);
+  constructor(engineOrScenario: MockSimulationEngine | MockScenarioId = 'normal-online') {
+    this.engine =
+      typeof engineOrScenario === 'string'
+        ? new MockSimulationEngine(mapLegacyScenario(engineOrScenario))
+        : engineOrScenario;
   }
 
-  public setScenario(scenario: MockScenarioId): void {
-    this.dataset = buildMockDataset(scenario);
+  subscribe(listener: () => void): () => void {
+    return this.engine.subscribe(listener);
+  }
+
+  getSnapshot(): AppDataSnapshot {
+    return this.engine.getSnapshot();
   }
 
   async getHomeProfile(): Promise<HomeProfile> {
-    return structuredClone(this.dataset.home);
+    return structuredClone(this.engine.getSnapshot().home);
   }
 
   async getCurrentUser(): Promise<{ profile: UserProfile; member: MemberRecord }> {
+    const snap = this.engine.getSnapshot();
     return {
-      profile: structuredClone(this.dataset.user),
-      member: structuredClone(this.dataset.member),
+      profile: structuredClone(snap.user),
+      member: structuredClone(snap.member),
     };
   }
 
   async getDevices(): Promise<DeviceEntity[]> {
-    return structuredClone(this.dataset.devices);
+    return structuredClone(this.engine.getSnapshot().devices);
   }
 
   async getDeviceById(deviceId: string): Promise<DeviceEntity | undefined> {
-    const found = this.dataset.devices.find((d) => d.deviceId === deviceId);
+    const found = this.engine.getSnapshot().devices.find((d) => d.deviceId === deviceId);
     return found ? structuredClone(found) : undefined;
   }
 
   async getSensors(): Promise<SensorEntity[]> {
-    return structuredClone(this.dataset.sensors);
+    return structuredClone(this.engine.getSnapshot().sensors);
   }
 
   async getTelemetrySeries(hours: number): Promise<TelemetryPoint[]> {
-    const cutoff = MOCK_NOW_MS - Math.max(1, hours) * 3600_000;
-    return structuredClone(this.dataset.telemetrySeries.filter((pt) => pt.ts >= cutoff));
+    const snap = this.engine.getSnapshot();
+    const cutoff = snap.nowMs - Math.max(1, hours) * 3600_000;
+    return structuredClone(snap.telemetrySeries.filter((pt) => pt.ts >= cutoff));
   }
 
   async getCommands(deviceId?: string): Promise<CommandEntity[]> {
-    const list = deviceId
-      ? this.dataset.commands.filter((c) => c.deviceId === deviceId)
-      : this.dataset.commands;
-    return structuredClone(list);
+    const cmds = this.engine.getSnapshot().commands;
+    return structuredClone(deviceId ? cmds.filter((c) => c.deviceId === deviceId) : cmds);
   }
 
   async sendDeviceCommand(input: {
     deviceId: string;
     power: PowerState;
     clientRequestId: string;
+    actorRole?: UserRole;
   }): Promise<CommandEntity> {
-    const device = this.dataset.devices.find((d) => d.deviceId === input.deviceId);
-    if (!device) {
-      throw new Error('DEVICE_NOT_FOUND');
-    }
-    if (device.type === 'DOOR_LOCK' || !device.controllable) {
-      throw new Error('ACTION_FORBIDDEN_MVP');
-    }
-    if (device.connection !== 'ONLINE') {
-      throw new Error('DEVICE_OFFLINE');
-    }
-
-    const nextVersion = (device.desiredState?.version ?? 0) + 1;
-    const now = MOCK_NOW_MS;
-    const commandId = `01JABCDEFGHJKMNPQRSTV${String(nextVersion).padStart(5, '0')}`;
-    const cmd: CommandEntity = {
-      commandId,
-      deviceId: input.deviceId,
-      action: 'SET_POWER',
-      params: { power: input.power },
-      status: 'PENDING',
-      source: 'USER',
-      issuedBy: this.dataset.user.uid,
-      clientRequestId: input.clientRequestId,
-      desiredVersion: nextVersion,
-      issuedAt: now,
-      expiresAt: now + this.dataset.home.settings.commandTtlMs,
-      ackDeadline: now + this.dataset.home.settings.ackDeadlineMs,
-      updatedAt: now,
-      schemaVersion: 1,
-    };
-
-    device.desiredState = {
-      power: input.power,
-      version: nextVersion,
-      commandId,
-      updatedAt: now,
-      requestedBy: this.dataset.user.uid,
-    };
-    device.pendingCommandId = commandId;
-    this.dataset.commands.unshift(cmd);
-    return structuredClone(cmd);
+    return this.engine.sendDeviceCommand(input);
   }
 
   async getSystemDiagnostics(): Promise<SystemDiagnostics> {
-    return structuredClone(this.dataset.diagnostics);
+    return structuredClone(this.engine.getSnapshot().diagnostics);
   }
 
   async getNotifications(): Promise<NotificationEntity[]> {
-    return structuredClone(this.dataset.notifications);
+    return structuredClone(this.engine.getSnapshot().notifications);
+  }
+
+  async markNotificationRead(notificationId: string): Promise<void> {
+    this.engine.markNotificationRead(notificationId);
+  }
+
+  async markAllNotificationsRead(): Promise<void> {
+    this.engine.markAllNotificationsRead();
   }
 
   async getAutomations(): Promise<AutomationRuleEntity[]> {
-    return structuredClone(this.dataset.automations);
+    return structuredClone(this.engine.getSnapshot().automations);
+  }
+
+  async upsertAutomation(
+    rule: Omit<AutomationRuleEntity, 'ruleId' | 'createdBy' | 'updatedAt' | 'schemaVersion'> & {
+      ruleId?: string;
+    },
+    actorRole: UserRole
+  ): Promise<void> {
+    this.engine.upsertAutomation(rule, actorRole);
+  }
+
+  async deleteAutomation(ruleId: string, actorRole: UserRole): Promise<void> {
+    this.engine.deleteAutomation(ruleId, actorRole);
   }
 
   async getMembers(): Promise<MemberRecord[]> {
-    return structuredClone(this.dataset.members);
+    return structuredClone(this.engine.getSnapshot().members.map((m) => m.member));
+  }
+
+  async upsertMember(input: {
+    uid?: string;
+    displayName: string;
+    email: string;
+    role: UserRole;
+    actorRole: UserRole;
+  }): Promise<void> {
+    this.engine.upsertSimulatedMember(input);
+  }
+
+  async toggleMemberStatus(uid: string, actorRole: UserRole): Promise<void> {
+    this.engine.toggleMemberStatus(uid, actorRole);
+  }
+
+  async updateUserProfile(displayName: string): Promise<void> {
+    this.engine.updateUserProfile(displayName);
   }
 
   async getAuditLogs(): Promise<AuditLogEntity[]> {
-    return structuredClone(this.dataset.auditLogs);
+    return structuredClone(this.engine.getSnapshot().auditLogs);
   }
 
   async getSystemEvents(): Promise<SystemEventEntity[]> {
-    return structuredClone(this.dataset.systemEvents);
+    return structuredClone(this.engine.getSnapshot().systemEvents);
   }
 }

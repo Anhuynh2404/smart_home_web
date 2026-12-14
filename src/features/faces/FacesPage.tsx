@@ -22,7 +22,7 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function FacesPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simulation, simState } = useAppContext();
+  const { mockRole, locale, faceServiceProvider, faceData } = useAppContext();
 
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<'ALL' | FaceUserEntity['status']>('ALL');
@@ -53,8 +53,12 @@ export function FacesPage() {
     );
   }
 
+  if (!faceServiceProvider || !faceData) {
+    return <ErrorState title={t('states.providerUnavailableTitle')} />;
+  }
+
   const canManage = hasCapability(mockRole, 'MANAGE_FACES');
-  const { faceUsers, faceRequests, diagnostics } = simState;
+  const { faceUsers, faceRequests, faceService } = faceData;
 
   const filtered = faceUsers.filter((u) => {
     const matchesSearch =
@@ -75,18 +79,20 @@ export function FacesPage() {
       setFormError('Explicit consent confirmation is required (SEC-016).');
       return;
     }
-    try {
-      simulation.requestFaceEnrollment({
+    void faceServiceProvider
+      .requestEnrollment({
         displayName: displayName.trim(),
         consentConfirmed: consent,
         actorRole: mockRole,
+      })
+      .then(() => {
+        setDisplayName('');
+        setConsent(false);
+        setShowEnroll(false);
+      })
+      .catch((err: unknown) => {
+        setFormError(err instanceof Error ? err.message : 'ENROLL_FAILED');
       });
-      setDisplayName('');
-      setConsent(false);
-      setShowEnroll(false);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'ENROLL_FAILED');
-    }
   };
 
   return (
@@ -98,7 +104,7 @@ export function FacesPage() {
           canManage ? (
             <Button
               size="sm"
-              disabled={diagnostics.faceService.state !== 'RUNNING'}
+              disabled={faceService.state !== 'RUNNING'}
               onClick={() => setShowEnroll((s) => !s)}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -195,7 +201,7 @@ export function FacesPage() {
           <option value="PENDING_DELETION">PENDING_DELETION</option>
         </select>
         <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-          FaceService: <StatusBadge status={diagnostics.faceService.state} /> · Capacity:{' '}
+          FaceService: <StatusBadge status={faceService.state} /> · Capacity:{' '}
           {faceUsers.filter((u) => u.status === 'ACTIVE').length}/10
         </span>
       </div>
@@ -254,7 +260,7 @@ export function FacesPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() =>
-                                  simulation.requestFaceActivation({
+                                  void faceServiceProvider.requestActivation({
                                     faceUserId: u.faceUserId,
                                     active: u.status !== 'ACTIVE',
                                     actorRole: mockRole,
@@ -333,7 +339,7 @@ export function FacesPage() {
         destructive
         onConfirm={() => {
           if (!deleteTarget) return;
-          simulation.requestFaceDeletion({
+          void faceServiceProvider.requestDeletion({
             faceUserId: deleteTarget.faceUserId,
             confirmName: deleteTarget.displayName,
             actorRole: mockRole,

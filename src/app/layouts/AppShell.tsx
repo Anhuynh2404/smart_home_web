@@ -122,8 +122,8 @@ export function AppShell() {
     setMockRole,
     mockLogout,
     providers,
-    simulation,
-    simState,
+    demoController,
+    appData,
   } = useAppContext();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -133,11 +133,12 @@ export function AppShell() {
   }, [location.pathname]);
 
   const titleKey = getPageTitleKey(location.pathname);
-  const unreadCount = simState.notifications.filter((n) => !n.read).length;
+  const unreadCount = appData ? appData.notifications.filter((n) => !n.read).length : 0;
   const overallStatus =
-    simState.diagnostics.gateway.status === 'ONLINE' &&
-    simState.diagnostics.nodes['node-esp32c3-01']?.status === 'ONLINE' &&
-    simState.diagnostics.gateway.mqttBrokerUp
+    appData &&
+    appData.diagnostics.gateway.status === 'ONLINE' &&
+    appData.diagnostics.nodes['node-esp32c3-01']?.status === 'ONLINE' &&
+    appData.diagnostics.gateway.mqttBrokerUp
       ? 'ONLINE'
       : 'OFFLINE';
 
@@ -247,7 +248,7 @@ export function AppShell() {
           {!collapsed && (
             <div className="border-t border-border p-3 text-xs text-muted-foreground">
               <p>
-                {t('app.version')}: <span className="font-mono">V0.3-dev</span>
+                {t('app.version')}: <span className="font-mono">V0.3.1-dev</span>
               </p>
             </div>
           )}
@@ -286,7 +287,7 @@ export function AppShell() {
         {/* Main column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Demo / Simulated Data banner + Development-only Demo Control Panel */}
-          {providers.mode === 'mock' && (
+          {providers.mode === 'mock' && demoController && (
             <div
               data-testid="demo-mode-banner"
               className="flex flex-wrap items-center justify-between gap-2 border-b border-warning/30 bg-warning-bg px-3 py-1.5 text-xs text-warning"
@@ -304,8 +305,8 @@ export function AppShell() {
                 <select
                   id="demo-scenario-select"
                   aria-label={t('demo.scenarioLabel')}
-                  value={simState.scenario}
-                  onChange={(e) => simulation.setScenario(e.target.value as SimulationScenario)}
+                  value={demoController.getScenario()}
+                  onChange={(e) => demoController.setScenario(e.target.value as SimulationScenario)}
                   className="h-7 rounded border border-warning/40 bg-surface px-2 font-mono text-[11px] text-foreground"
                 >
                   {SCENARIOS.map((sc) => (
@@ -316,7 +317,7 @@ export function AppShell() {
                 </select>
                 <button
                   type="button"
-                  onClick={() => simulation.reset()}
+                  onClick={() => demoController.reset()}
                   className="inline-flex h-7 items-center gap-1 rounded border border-warning/40 bg-surface px-2 text-[11px] font-medium text-foreground hover:bg-muted"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />

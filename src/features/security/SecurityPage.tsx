@@ -17,7 +17,7 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function SecurityPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simulation, simState } = useAppContext();
+  const { mockRole, locale, demoController, appData, faceData } = useAppContext();
 
   if (!hasCapability(mockRole, 'VIEW_SECURITY')) {
     return (
@@ -40,7 +40,9 @@ export function SecurityPage() {
     );
   }
 
-  const { devices, sensors, diagnostics, accessEvents, cooldownActive } = simState;
+  if (!appData || !faceData) return null;
+  const { devices, sensors, diagnostics } = appData;
+  const { accessEvents, cooldownActive } = faceData;
   const door = devices.find((d) => d.type === 'DOOR_LOCK');
   const pir = sensors.find((s) => s.kind === 'MOTION');
 
@@ -50,22 +52,24 @@ export function SecurityPage() {
         title={t('nav.security')}
         description={t('security.pageDescription')}
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => simulation.triggerSimulatedRecognition(true)}
-            >
-              {t('security.simulateAccepted')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => simulation.triggerSimulatedRecognition(false)}
-            >
-              {t('security.simulateRejected')}
-            </Button>
-          </div>
+          demoController ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => demoController.triggerSimulatedRecognition(true)}
+              >
+                {t('security.simulateAccepted')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => demoController.triggerSimulatedRecognition(false)}
+              >
+                {t('security.simulateRejected')}
+              </Button>
+            </div>
+          ) : undefined
         }
       />
 

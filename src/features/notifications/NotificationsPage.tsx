@@ -13,17 +13,18 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function NotificationsPage() {
   const { t } = useTranslation();
-  const { locale, simulation, simState } = useAppContext();
+  const { locale, dataProvider, appData } = useAppContext();
   const [severityFilter, setSeverityFilter] = React.useState<'ALL' | NotificationSeverity>('ALL');
   const [typeFilter, setTypeFilter] = React.useState<'ALL' | NotificationType>('ALL');
 
-  const filtered = simState.notifications.filter((n) => {
+  const notifications = appData?.notifications ?? [];
+  const filtered = notifications.filter((n) => {
     if (severityFilter !== 'ALL' && n.severity !== severityFilter) return false;
     if (typeFilter !== 'ALL' && n.type !== typeFilter) return false;
     return true;
   });
 
-  const unreadCount = simState.notifications.filter((n) => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <div className="space-y-6">
@@ -35,7 +36,7 @@ export function NotificationsPage() {
             size="sm"
             variant="outline"
             disabled={unreadCount === 0}
-            onClick={() => simulation.markAllNotificationsRead()}
+            onClick={() => void dataProvider?.markAllNotificationsRead()}
           >
             <CheckCheck className="h-4 w-4" aria-hidden="true" />
             {t('notifications.markAllRead')}
@@ -118,7 +119,7 @@ export function NotificationsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => simulation.markNotificationRead(n.notificationId)}
+                        onClick={() => void dataProvider?.markNotificationRead(n.notificationId)}
                       >
                         {t('notifications.markRead')}
                       </Button>

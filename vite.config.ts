@@ -24,7 +24,7 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     define: {
-      __APP_VERSION__: JSON.stringify('V0.3-dev'),
+      __APP_VERSION__: JSON.stringify('V0.3.1-dev'),
       __BUILD_MODE__: JSON.stringify(mode),
     },
     server: {

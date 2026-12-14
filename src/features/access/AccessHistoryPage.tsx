@@ -17,7 +17,7 @@ const PAGE_SIZE = 10;
 
 export function AccessHistoryPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simState } = useAppContext();
+  const { mockRole, locale, faceData } = useAppContext();
   const [search, setSearch] = React.useState('');
   const [resultFilter, setResultFilter] = React.useState<'ALL' | 'ACCEPTED' | 'REJECTED'>('ALL');
   const [sortAsc, setSortAsc] = React.useState(false);
@@ -48,7 +48,7 @@ export function AccessHistoryPage() {
   const canExport = hasCapability(mockRole, 'EXPORT_ACCESS_HISTORY');
   const canSeeScores = hasCapability(mockRole, 'VIEW_ACCESS_SCORES');
 
-  const filtered = simState.accessEvents
+  const filtered = (faceData?.accessEvents ?? [])
     .filter((ev) => {
       if (resultFilter !== 'ALL' && ev.recognition.result !== resultFilter) return false;
       if (!search.trim()) return true;

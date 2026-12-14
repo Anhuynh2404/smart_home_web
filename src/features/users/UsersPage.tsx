@@ -111,7 +111,7 @@ export function UsersPage() {
                 placeholder="Display Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-9 rounded-md border border-border-strong bg-canvas px-3 text-sm"
+                className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
               />
               <input
                 type="email"
@@ -119,14 +119,14 @@ export function UsersPage() {
                 placeholder="demo@smarthome.local"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 rounded-md border border-border-strong bg-canvas px-3 text-sm"
+                className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
               />
               <div className="flex gap-2">
                 <select
                   aria-label="Role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="h-9 flex-1 rounded-md border border-border-strong bg-canvas px-2 text-xs"
+                  className="h-10 flex-1 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                 >
                   <option value="ADMIN">ADMIN</option>
                   <option value="MEMBER">MEMBER</option>
@@ -148,13 +148,13 @@ export function UsersPage() {
           placeholder={t('common.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-9 w-full max-w-xs rounded-md border border-border-strong bg-surface px-3 text-sm"
+          className="h-10 w-full max-w-xs rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface"
         />
         <select
           aria-label="Filter role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}
-          className="h-9 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium"
+          className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface dark:text-foreground"
         >
           <option value="ALL">{t('common.all')}</option>
           <option value="ADMIN">ADMIN</option>
@@ -164,73 +164,95 @@ export function UsersPage() {
       </div>
 
       <Card>
-        <CardContent className="pt-4">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-secondary-foreground">
+        <CardContent className="pt-5">
+          <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+            <table className="w-full text-left text-[13.5px]">
+              <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                 <tr>
-                  <th className="py-2 pr-3">Name</th>
-                  <th className="py-2 pr-3">Email</th>
-                  <th className="py-2 pr-3">Role</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 text-right">Actions</th>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Role</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
-                {filtered.map((item) => (
-                  <tr key={item.member.uid}>
-                    <td className="py-2.5 pr-3 font-medium">{item.displayName}</td>
-                    <td className="py-2.5 pr-3 font-mono">{item.email}</td>
-                    <td className="py-2.5 pr-3">
-                      <select
-                        aria-label={`Role for ${item.displayName}`}
-                        value={item.member.role}
-                        onChange={(e) => {
-                          setErrMsg(null);
-                          void dataProvider
-                            .upsertMember({
-                              uid: item.member.uid,
-                              displayName: item.displayName,
-                              email: item.email,
-                              role: e.target.value as UserRole,
-                              actorRole: mockRole,
-                            })
-                            .catch((err: unknown) => {
-                              setErrMsg(err instanceof Error ? err.message : 'ERROR');
-                            });
-                        }}
-                        className="h-8 rounded border border-border-strong bg-canvas px-2 text-xs"
-                      >
-                        <option value="ADMIN">ADMIN</option>
-                        <option value="MEMBER">MEMBER</option>
-                        <option value="VIEWER">VIEWER</option>
-                      </select>
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      <StatusBadge
-                        status={item.member.status === 'ACTIVE' ? 'ONLINE' : 'OFFLINE'}
-                      />
-                    </td>
-                    <td className="py-2.5 text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setErrMsg(null);
-                          void dataProvider
-                            .toggleMemberStatus(item.member.uid, mockRole)
-                            .catch((err: unknown) => {
-                              setErrMsg(err instanceof Error ? err.message : 'ERROR');
-                            });
-                        }}
-                      >
-                        {item.member.status === 'ACTIVE'
-                          ? t('faces.deactivate')
-                          : t('faces.activate')}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-gray-100 dark:divide-border">
+                {filtered.map((item) => {
+                  const initials = item.displayName
+                    .split(' ')
+                    .map((w) => w[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+                  return (
+                    <tr
+                      key={item.member.uid}
+                      className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                    >
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs font-semibold text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300">
+                            {initials}
+                          </span>
+                          <span className="text-[15px] font-semibold text-gray-900 dark:text-foreground">
+                            {item.displayName}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs text-gray-500 dark:text-muted-foreground">
+                        {item.email}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <select
+                          aria-label={`Role for ${item.displayName}`}
+                          value={item.member.role}
+                          onChange={(e) => {
+                            setErrMsg(null);
+                            void dataProvider
+                              .upsertMember({
+                                uid: item.member.uid,
+                                displayName: item.displayName,
+                                email: item.email,
+                                role: e.target.value as UserRole,
+                                actorRole: mockRole,
+                              })
+                              .catch((err: unknown) => {
+                                setErrMsg(err instanceof Error ? err.message : 'ERROR');
+                              });
+                          }}
+                          className="h-9 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-xs font-semibold text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none dark:border-border dark:bg-[#18272D]"
+                        >
+                          <option value="ADMIN">ADMIN</option>
+                          <option value="MEMBER">MEMBER</option>
+                          <option value="VIEWER">VIEWER</option>
+                        </select>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge
+                          status={item.member.status === 'ACTIVE' ? 'ONLINE' : 'OFFLINE'}
+                        />
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setErrMsg(null);
+                            void dataProvider
+                              .toggleMemberStatus(item.member.uid, mockRole)
+                              .catch((err: unknown) => {
+                                setErrMsg(err instanceof Error ? err.message : 'ERROR');
+                              });
+                          }}
+                        >
+                          {item.member.status === 'ACTIVE'
+                            ? t('faces.deactivate')
+                            : t('faces.activate')}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -239,18 +261,18 @@ export function UsersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">{t('users.recentAudit')}</CardTitle>
+          <CardTitle>{t('users.recentAudit')}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs">
+        <CardContent className="space-y-2.5 text-[13.5px]">
           {appData.auditLogs.slice(0, 5).map((a) => (
             <div
               key={a.auditId}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-canvas px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] px-4 py-3 dark:bg-[#18272D]"
             >
-              <span className="font-mono">
+              <span className="font-mono text-xs text-gray-700 dark:text-foreground">
                 {a.action} · {a.targetType}:{a.targetId}
               </span>
-              <span className="tabular-nums text-muted-foreground">
+              <span className="text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
                 {a.outcome} · {formatDateTime(a.ts, locale)}
               </span>
             </div>

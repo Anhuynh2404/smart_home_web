@@ -7,7 +7,13 @@ import type { SimulationScenario } from '@/domain/contracts/providers';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { Button } from '@/shared/components/Button';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -103,7 +109,9 @@ export function DeviceDetailPage() {
             <div className="flex justify-between">
               <span className="text-secondary-foreground">{t('device.lastSeen')}</span>
               <span className="tabular-nums text-xs">
-                {device.lastSeen > 0 ? formatDateTime(device.lastSeen, locale) : t('status.UNKNOWN')}
+                {device.lastSeen > 0
+                  ? formatDateTime(device.lastSeen, locale)
+                  : t('status.UNKNOWN')}
               </span>
             </div>
           </CardContent>

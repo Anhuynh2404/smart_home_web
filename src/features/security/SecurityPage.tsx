@@ -4,7 +4,13 @@ import { AlertTriangle, DoorClosed, ScanFace, Shield, ShieldAlert } from 'lucide
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { Button } from '@/shared/components/Button';
 import { formatDateTime } from '@/shared/utilities/format';
@@ -23,7 +29,9 @@ export function SecurityPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-secondary-foreground">{t('states.permissionDeniedDescription')}</p>
+          <p className="text-sm text-secondary-foreground">
+            {t('states.permissionDeniedDescription')}
+          </p>
           <Button asChild size="sm" variant="outline">
             <Link to="/">{t('states.backToOverview')}</Link>
           </Button>
@@ -78,7 +86,9 @@ export function SecurityPage() {
             <DoorClosed className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
           <CardContent>
-            <StatusBadge status={door?.reportedState.position === 'UNKNOWN' ? 'UNKNOWN' : 'ONLINE'} />
+            <StatusBadge
+              status={door?.reportedState.position === 'UNKNOWN' ? 'UNKNOWN' : 'ONLINE'}
+            />
             <p className="mt-1 font-mono text-xs text-muted-foreground">
               {door?.reportedState.position ?? 'UNKNOWN'}
             </p>
@@ -154,7 +164,9 @@ export function SecurityPage() {
                       <StatusBadge
                         status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
                       />{' '}
-                      <span className="font-mono text-muted-foreground">({ev.recognition.reason})</span>
+                      <span className="font-mono text-muted-foreground">
+                        ({ev.recognition.reason})
+                      </span>
                     </td>
                     <td className="py-2 pr-3 font-mono">{ev.authorization.result}</td>
                     <td className="py-2 pr-3 font-mono">{ev.actuator.result}</td>

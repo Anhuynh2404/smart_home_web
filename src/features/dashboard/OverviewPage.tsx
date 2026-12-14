@@ -15,7 +15,13 @@ import type { PowerState } from '@/domain/entities';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { SensorCard } from '@/shared/components/SensorCard';
 import { DeviceCard } from '@/shared/components/DeviceCard';
@@ -54,8 +60,17 @@ export function OverviewPage() {
     );
   }
 
-  const { home, devices, sensors, commands, diagnostics, telemetrySeries, accessEvents, notifications, nowMs } =
-    simState;
+  const {
+    home,
+    devices,
+    sensors,
+    commands,
+    diagnostics,
+    telemetrySeries,
+    accessEvents,
+    notifications,
+    nowMs,
+  } = simState;
 
   const canControl = hasCapability(mockRole, 'CONTROL_DEVICES');
   const espNode = diagnostics.nodes['node-esp32c3-01'];
@@ -99,7 +114,10 @@ export function OverviewPage() {
       {isOfflineSystem && <OfflineState />}
 
       {/* Derived System Overview KPI Row */}
-      <section aria-label={t('dashboard.systemStatus')} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section
+        aria-label={t('dashboard.systemStatus')}
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+      >
         <Link to="/diagnostics" className="block">
           <Card className="h-full transition-colors hover:border-primary">
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
@@ -144,7 +162,9 @@ export function OverviewPage() {
         <Link to="/faces" className="block">
           <Card className="h-full transition-colors hover:border-primary">
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xs font-medium">{t('dashboard.faceServiceStatus')}</CardTitle>
+              <CardTitle className="text-xs font-medium">
+                {t('dashboard.faceServiceStatus')}
+              </CardTitle>
               <ScanFace className="h-4 w-4 text-primary" aria-hidden="true" />
             </CardHeader>
             <CardContent className="space-y-1">
@@ -159,7 +179,9 @@ export function OverviewPage() {
         <Link to="/notifications" className="block">
           <Card className="h-full transition-colors hover:border-primary">
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xs font-medium">{t('dashboard.unreadNotifications')}</CardTitle>
+              <CardTitle className="text-xs font-medium">
+                {t('dashboard.unreadNotifications')}
+              </CardTitle>
               <Bell className="h-4 w-4 text-primary" aria-hidden="true" />
             </CardHeader>
             <CardContent className="space-y-1">
@@ -175,7 +197,9 @@ export function OverviewPage() {
       {/* Environmental Sensors */}
       <section aria-label={t('dashboard.environmentSection')} className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-foreground">{t('dashboard.environmentSection')}</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            {t('dashboard.environmentSection')}
+          </h2>
           <Link to="/environment" className="text-xs font-medium text-primary hover:underline">
             {t('device.viewDetails')}
           </Link>
@@ -195,7 +219,9 @@ export function OverviewPage() {
       {/* Quick Device Controls & Door */}
       <section aria-label={t('dashboard.devicesSection')} className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-foreground">{t('dashboard.devicesSection')}</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            {t('dashboard.devicesSection')}
+          </h2>
           <Link to="/devices" className="text-xs font-medium text-primary hover:underline">
             {t('device.viewDetails')}
           </Link>

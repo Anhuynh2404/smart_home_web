@@ -6,7 +6,13 @@ import type { FaceUserEntity } from '@/domain/entities';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { Button } from '@/shared/components/Button';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -36,7 +42,9 @@ export function FacesPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-secondary-foreground">{t('states.permissionDeniedDescription')}</p>
+          <p className="text-sm text-secondary-foreground">
+            {t('states.permissionDeniedDescription')}
+          </p>
           <Button asChild size="sm" variant="outline">
             <Link to="/">{t('states.backToOverview')}</Link>
           </Button>
@@ -149,7 +157,12 @@ export function FacesPage() {
                 <Button type="submit" size="sm">
                   {t('faces.submitEnroll')}
                 </Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => setShowEnroll(false)}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowEnroll(false)}
+                >
                   {t('dialog.cancel')}
                 </Button>
               </div>
@@ -248,7 +261,9 @@ export function FacesPage() {
                                   })
                                 }
                               >
-                                {u.status === 'ACTIVE' ? t('faces.deactivate') : t('faces.activate')}
+                                {u.status === 'ACTIVE'
+                                  ? t('faces.deactivate')
+                                  : t('faces.activate')}
                               </Button>
                             )}
                             <Button
@@ -297,7 +312,9 @@ export function FacesPage() {
                           : 'PENDING'
                     }
                   />
-                  {r.failureReason && <span className="font-mono text-danger">{r.failureReason}</span>}
+                  {r.failureReason && (
+                    <span className="font-mono text-danger">{r.failureReason}</span>
+                  )}
                 </div>
               </div>
             ))}

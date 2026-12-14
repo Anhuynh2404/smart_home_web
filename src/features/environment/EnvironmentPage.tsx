@@ -11,7 +11,13 @@ import {
 } from 'recharts';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { SensorCard } from '@/shared/components/SensorCard';
 import { Button } from '@/shared/components/Button';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -113,7 +119,9 @@ export function EnvironmentPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t('dashboard.temperature')} (°C) — {range}</CardTitle>
+            <CardTitle className="text-sm">
+              {t('dashboard.temperature')} (°C) — {range}
+            </CardTitle>
             <CardDescription>{t('environment.validOnlyNote')}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-3 gap-2 text-center">
@@ -148,7 +156,9 @@ export function EnvironmentPage() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t('dashboard.humidity')} (%) — {range}</CardTitle>
+            <CardTitle className="text-sm">
+              {t('dashboard.humidity')} (%) — {range}
+            </CardTitle>
             <CardDescription>{t('environment.validOnlyNote')}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-3 gap-2 text-center">

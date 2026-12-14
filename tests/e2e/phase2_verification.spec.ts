@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
  * NOTE: the mock engine state is in-memory; `page.goto` reloads the SPA and resets it,
  * so cross-page consistency checks use in-app (client-side) navigation.
  */
-const EVIDENCE_DIR = 'reports/phase-2.1/evidence/v0.3.2-dev';
+const EVIDENCE_DIR = process.env.EVIDENCE_DIR ?? 'reports/phase-2.2/evidence';
 
 const ALL_ROUTES: { path: string; slug: string; auth: boolean }[] = [
   { path: '/login', slug: '01-login', auth: false },

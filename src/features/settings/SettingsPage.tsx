@@ -158,8 +158,8 @@ export function SettingsPage() {
             </p>
             <p>
               <strong className="text-gray-900 dark:text-foreground">Version:</strong>{' '}
-              <span className="font-mono text-xs tabular-nums">V0.3.2-dev</span> (Phase 2.1 — Final
-              Verification)
+              <span className="font-mono text-xs tabular-nums">V0.3.3-dev</span> (Phase 2.2 —
+              Security Hardening)
             </p>
             <p>
               <strong className="text-gray-900 dark:text-foreground">Data Provider:</strong>{' '}

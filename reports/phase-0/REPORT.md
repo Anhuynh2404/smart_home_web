@@ -6,6 +6,7 @@
 - **Gate 0 Status:** **PENDING APPROVAL** (G0-AC-001..G0-AC-013 satisfied; G0-AC-014 awaiting explicit user approval)
 
 ## Automated Document Verification Evidence
+
 - **Command:** `node tools/docs-check/verify-docs.mjs --sync`
 - **Environment:** Windows, Node.js `v24.21.0`
 - **Raw JSON Output:** `reports/phase-0/verification-result.json`

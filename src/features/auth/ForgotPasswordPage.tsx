@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAppContext } from '@/app/providers/AppContext';
 import {
   Card,
   CardContent,
@@ -12,8 +13,23 @@ import { Button } from '@/shared/components/Button';
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
+  const { providers, sendPasswordReset } = useAppContext();
   const [email, setEmail] = React.useState('');
   const [submitted, setSubmitted] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      if (providers.mode === 'firebase') {
+        await sendPasswordReset(email);
+      }
+      setSubmitted(true);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to send password reset email.');
+    }
+  };
 
   return (
     <Card>
@@ -22,13 +38,7 @@ export function ForgotPasswordPage() {
         <CardDescription>{t('auth.forgotSubtitle')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
-          }}
-          className="space-y-4"
-        >
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="space-y-1">
             <label htmlFor="reset-email" className="block text-xs font-medium text-foreground">
               {t('auth.email')}
@@ -42,9 +52,16 @@ export function ForgotPasswordPage() {
               className="w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm text-foreground"
             />
           </div>
+          {error && (
+            <p role="alert" className="rounded-md bg-danger-bg p-2.5 text-xs text-danger">
+              {error}
+            </p>
+          )}
           {submitted && (
             <p className="rounded-md bg-info-bg p-2.5 text-xs text-info">
-              {t('placeholder.phase1Notice')}
+              {providers.mode === 'firebase'
+                ? 'Password reset request dispatched to Firebase Auth Emulator (check emulator logs).'
+                : t('placeholder.phase1Notice')}
             </p>
           )}
           <Button type="submit" className="w-full">

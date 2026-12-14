@@ -1,8 +1,8 @@
-# Smart Home IoT — Smart Home Management Website (`V0.3.3-dev`)
+# Smart Home IoT — Smart Home Management Website (`V0.4-dev`)
 
-Interactive Smart Home Management Website (**Website-only scope**; Android `DEFERRED`) built with React 18, TypeScript (`strict`), Vite 6, Tailwind CSS 3, shadcn/ui patterns, Lucide Icons, Recharts 2, React Router 7, `i18next` 26 / `react-i18next` (`vi`/`en`), Vitest 5, and Playwright.
+Interactive Smart Home Management Website (**Website-only scope**; Android `DEFERRED`) built with React 18, TypeScript (`strict`), Vite 6, Tailwind CSS 3, shadcn/ui patterns, Lucide Icons, Recharts 2, React Router 7, `i18next` 26 / `react-i18next` (`vi`/`en`), Firebase SDK + Local Emulator Suite (Auth, RTDB, Cloud Functions v2), Vitest 5, and Playwright.
 
-> **Phase 2.2 Status (`V0.3.3-dev`):** Complete interactive business workflows across all **12 modules / 15 pages** powered by decoupled `DataProvider` / `FaceServiceProvider` abstractions (`MockDataProvider` in demo mode), hardened to **0 npm audit vulnerabilities**. No real Firebase backend, MQTT broker, ESP32 control, or live facial recognition is connected yet.
+> **Phase 3 Status (`V0.4-dev`):** Full backend integration running strictly on **Firebase Local Emulator Suite** (`demo-smart-home-iot`) with real Authentication, deny-by-default RTDB Security Rules, 14 TypeScript Cloud Functions, `FirebaseDataProvider` / `FirebaseFaceServiceProvider`, and a controlled Mock IoT Gateway. Demo Mode (`MockDataProvider`) remains fully functional and strictly isolated. No real cloud deployment, Blaze billing, MQTT broker, ESP32 hardware, or live facial recognition is active.
 
 ## Prerequisites
 
@@ -43,6 +43,6 @@ Open `http://localhost:5173` in your browser. Use the bottom **Floating Dev Bar*
 ## Documentation & Reports
 
 - [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) — Approved specification baseline
-- [docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md) — Phase 2 technical summary
-- [reports/phase-2/GATE_2_REPORT.md](reports/phase-2/GATE_2_REPORT.md) — Gate 2 evaluation
-- [reports/phase-2/VERIFICATION_DEBT.md](reports/phase-2/VERIFICATION_DEBT.md) — Carried-forward Phase 1/2 verification debt
+- [docs/PHASE_3_IMPLEMENTATION.md](docs/PHASE_3_IMPLEMENTATION.md) — Phase 3 Firebase Emulator architecture summary
+- [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — Local Firebase Emulator Suite setup & test commands
+- [reports/phase-3/GATE_3_REPORT.md](reports/phase-3/GATE_3_REPORT.md) — Gate 3 evaluation (`PENDING APPROVAL`)

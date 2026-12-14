@@ -21,6 +21,25 @@ import type {
 
 export type ProviderMode = 'mock' | 'firebase';
 
+/** Provider-independent backend authentication state */
+export interface AuthSessionState {
+  status: 'loading' | 'authenticated' | 'unauthenticated' | 'error';
+  uid: string | null;
+  email: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  connected: boolean;
+}
+
+/** Provider-independent authentication controller (implemented by FirebaseDataProvider) */
+export interface AuthController {
+  subscribeAuth(listener: () => void): () => void;
+  getAuthState(): AuthSessionState;
+  signIn(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  sendPasswordReset(email: string): Promise<void>;
+}
+
 /** Phase 1 legacy scenario IDs (preserved for backward compatibility) */
 export type MockScenarioId =
   | 'normal-online'

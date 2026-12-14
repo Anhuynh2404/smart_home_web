@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import {
@@ -86,7 +86,8 @@ export function AppShell() {
     setLocale,
     mockRole,
     setMockRole,
-    mockLogout,
+    authState,
+    signOut,
     providers,
     demoController,
     appData,
@@ -117,7 +118,54 @@ export function AppShell() {
   const unreadCount = appData ? appData.notifications.filter((n) => !n.read).length : 0;
   const visibleNavItems = NAV_ITEMS.filter((item) => canAccessRoute(mockRole, item.to));
   const cleanUserName =
-    (appData?.user.displayName ?? 'Nguyen An').replace(/\s*\(Demo\)\s*/i, '').trim() || 'Nguyen An';
+    (appData?.user.displayName ?? 'Nguyen An')
+      .replace(/\s*\((Demo|Emulator Admin)\)\s*/i, '')
+      .trim() || 'Nguyen An';
+
+  if (providers.mode === 'firebase') {
+    if (!providers.dataProvider) {
+      return (
+        <div className="flex h-dvh w-full items-center justify-center bg-canvas p-6">
+          <div className="max-w-md rounded-2xl bg-surface p-6 text-center shadow-card ring-1 ring-border">
+            <h1 className="text-lg font-semibold text-foreground">Backend Unavailable</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {providers.unavailableReason ?? 'Firebase provider is not configured.'}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    if (authState.status === 'loading') {
+      return (
+        <div className="flex h-dvh w-full items-center justify-center bg-canvas p-6 text-sm text-muted-foreground">
+          {t('common.loading')}
+        </div>
+      );
+    }
+    if (authState.status === 'unauthenticated') {
+      return <Navigate to="/login" replace />;
+    }
+    if (authState.status === 'error') {
+      return (
+        <div className="flex h-dvh w-full items-center justify-center bg-canvas p-6">
+          <div className="max-w-md space-y-4 rounded-2xl bg-surface p-6 text-center shadow-card ring-1 ring-border">
+            <h1 className="text-lg font-semibold text-danger">Session Access Denied</h1>
+            <p className="text-sm text-muted-foreground">
+              {authState.errorMessage ?? 'Your account cannot access this home.'}
+            </p>
+            <Button
+              type="button"
+              onClick={() => {
+                void signOut().then(() => navigate('/login'));
+              }}
+            >
+              {t('auth.logout')}
+            </Button>
+          </div>
+        </div>
+      );
+    }
+  }
   const userInitials = cleanUserName
     .split(' ')
     .map((w) => w[0])
@@ -251,8 +299,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => {
-                mockLogout();
-                navigate('/login');
+                void signOut().then(() => navigate('/login'));
               }}
               aria-label={t('auth.logout')}
               className={cn(
@@ -293,8 +340,7 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={() => {
-                    mockLogout();
-                    navigate('/login');
+                    void signOut().then(() => navigate('/login'));
                   }}
                   className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-danger-bg/60 hover:text-danger"
                 >
@@ -465,32 +511,38 @@ export function AppShell() {
                       <p className="text-xs font-bold text-foreground">{cleanUserName}</p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
                         {t(`role.${mockRole}`)} ·{' '}
-                        {locale === 'vi' ? 'Chế độ mô phỏng' : 'Demo Mode'}
+                        {providers.mode === 'firebase'
+                          ? 'Local Emulator'
+                          : locale === 'vi'
+                            ? 'Chế độ mô phỏng'
+                            : 'Demo Mode'}
                       </p>
                     </div>
 
-                    <div className="py-2.5">
-                      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {t('role.mockSelectorLabel')}
-                      </p>
-                      <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#F3F5F7] p-1 dark:bg-[#131F24]">
-                        {(['ADMIN', 'MEMBER', 'VIEWER'] as UserRole[]).map((roleOption) => (
-                          <button
-                            key={roleOption}
-                            type="button"
-                            onClick={() => setMockRole(roleOption)}
-                            className={cn(
-                              'rounded-md py-1 text-[10px] font-bold transition-colors',
-                              mockRole === roleOption
-                                ? 'bg-[#1A4D43] text-white shadow-sm dark:bg-[#2D8A78]'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {roleOption}
-                          </button>
-                        ))}
+                    {providers.mode === 'mock' && (
+                      <div className="py-2.5">
+                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          {t('role.mockSelectorLabel')}
+                        </p>
+                        <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#F3F5F7] p-1 dark:bg-[#131F24]">
+                          {(['ADMIN', 'MEMBER', 'VIEWER'] as UserRole[]).map((roleOption) => (
+                            <button
+                              key={roleOption}
+                              type="button"
+                              onClick={() => setMockRole(roleOption)}
+                              className={cn(
+                                'rounded-md py-1 text-[10px] font-bold transition-colors',
+                                mockRole === roleOption
+                                  ? 'bg-[#1A4D43] text-white shadow-sm dark:bg-[#2D8A78]'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              )}
+                            >
+                              {roleOption}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div className="space-y-1 border-t border-gray-100 pt-2 dark:border-border">
                       <Link
@@ -508,8 +560,7 @@ export function AppShell() {
                         type="button"
                         onClick={() => {
                           setProfileMenuOpen(false);
-                          mockLogout();
-                          navigate('/login');
+                          void signOut().then(() => navigate('/login'));
                         }}
                         className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#C81E1E] hover:bg-danger-bg/60"
                       >
@@ -535,6 +586,21 @@ export function AppShell() {
         </div>
 
         {/* Slim Collapsible Floating Dev Bar for Simulation Mode (Keeps Top Hierarchy Clean!) */}
+        {providers.mode === 'firebase' && providers.isEmulatorMode && (
+          <div
+            data-testid="emulator-mode-banner"
+            className="fixed bottom-3 right-3 z-40 flex items-center gap-2 rounded-full bg-surface/95 px-3.5 py-1.5 text-[11px] font-semibold text-primary shadow-floating ring-1 ring-border backdrop-blur-md dark:bg-elevated/95"
+          >
+            <span
+              className={cn(
+                'h-2 w-2 rounded-full',
+                authState.connected ? 'bg-emerald-500' : 'bg-amber-500'
+              )}
+              aria-hidden="true"
+            />
+            <span>LOCAL EMULATOR · SIMULATED HARDWARE</span>
+          </div>
+        )}
         {providers.mode === 'mock' && demoController && (
           <div
             data-testid="demo-mode-banner"

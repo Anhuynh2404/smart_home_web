@@ -41,3 +41,13 @@
 4. **Dependency Migration Readiness:** **PASS — COMPLETE (`npm ci` reproducible)**
 5. **Firebase Environment Readiness (`DEBT-04`):** **READY / VERIFIED ON HOST** (`Temurin JDK 21.0.13.1 LTS`, `javac 21.0.13.1`, `firebase-tools 15.37.0`)
 6. **Phase 3 Authorization Readiness:** **AWAITING USER APPROVAL** (Gate 2 sign-off + `ADR-002`, `ADR-016`, `ADR-017`, `ADR-019`)
+
+---
+
+## 3. User Approval & Gate 2 Closure Record (`WEB-PROMPT-03-001`)
+
+- **Date:** 2026-12-14
+- **Baseline Approved:** `V0.3.3-dev` (merged to `main` at `e6bb283`)
+- **Gate 2 & Phase 2.2 Decision:** **CLOSED / PASS** (explicit user approval)
+- **Phase 3 Authorization:** **AUTHORIZED** (`V0.4-dev`, Firebase Local Emulator Suite only; no Blaze billing, no cloud deployment)
+- **Approved ADRs:** `ADR-002` (Emulator-only), `ADR-016` (15 s TTL / 10 s ackDeadline / p95 ≤ 3 s target), `ADR-017` (Offline fail-fast / no expired replay / controlled local event buffering), `ADR-019` (Environment isolation). `ADR-010`, `ADR-015`, `ISSUE-12` remain pending their applicable approval timing.

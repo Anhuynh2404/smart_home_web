@@ -1,24 +1,24 @@
-# Smart Home IoT — Smart Home Management Website (`V0.3-dev`)
+# Smart Home IoT — Smart Home Management Website (`V0.3.3-dev`)
 
-Interactive Smart Home Management Website (**Website-only scope**; Android `DEFERRED`) built with React 18, TypeScript (`strict`), Vite 6, Tailwind CSS 3, shadcn/ui patterns, Lucide Icons, Recharts 2, React Router 6, and `react-i18next` (`vi`/`en`).
+Interactive Smart Home Management Website (**Website-only scope**; Android `DEFERRED`) built with React 18, TypeScript (`strict`), Vite 6, Tailwind CSS 3, shadcn/ui patterns, Lucide Icons, Recharts 2, React Router 7, `i18next` 26 / `react-i18next` (`vi`/`en`), Vitest 5, and Playwright.
 
-> **Phase 2 Status (`V0.3-dev`):** Complete interactive business workflows across all **12 modules / 15 pages** powered by one shared `MockSimulationEngine`. No real Firebase backend, MQTT broker, ESP32 control, or live facial recognition is connected yet.
+> **Phase 2.2 Status (`V0.3.3-dev`):** Complete interactive business workflows across all **12 modules / 15 pages** powered by decoupled `DataProvider` / `FaceServiceProvider` abstractions (`MockDataProvider` in demo mode), hardened to **0 npm audit vulnerabilities**. No real Firebase backend, MQTT broker, ESP32 control, or live facial recognition is connected yet.
 
 ## Prerequisites
 
-- Node.js `v24.21.0` (or ≥ 20 LTS)
+- Node.js `v24.21.0` (or ≥ 22.12 LTS)
 - npm `11.19.0`
 - Git `2.55.0`
-- _(Phase 3 only)_ JDK ≥ 11 and Firebase CLI for Emulator Suite
+- _(Phase 3 only)_ JDK 21+ LTS and project-local Firebase CLI for Local Emulator Suite
 
 ## Quick Start
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Use the top **Demo Control Panel** bar to switch between the 15 simulation scenarios (`NORMAL`, `ESP32_OFFLINE`, `COMMAND_TIMEOUT`, `LATE_ACK`, `OUT_OF_ORDER_ACK`, `UNKNOWN_PERSON`, `ENROLLMENT_FAILURE`, etc.) or reset demo data deterministically.
+Open `http://localhost:5173` in your browser. Use the bottom **Floating Dev Bar** (`MÔ PHỎNG`) to switch roles (`ADMIN`/`MEMBER`/`VIEWER`), switch between the 15 simulation scenarios (`NORMAL`, `ESP32_OFFLINE`, `COMMAND_TIMEOUT`, `LATE_ACK`, `OUT_OF_ORDER_ACK`, `UNKNOWN_PERSON`, `ENROLLMENT_FAILURE`, etc.), or reset demo data deterministically.
 
 ## Available Scripts
 

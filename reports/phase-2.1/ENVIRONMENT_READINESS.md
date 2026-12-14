@@ -1,7 +1,7 @@
 # FIREBASE ENVIRONMENT READINESS — PHASE 2.1 (`V0.3.2-dev`)
 
 **Date:** 2026-12-14  
-**Status:** **NOT READY FOR EMULATOR EXECUTION (`DEBT-04` BLOCKED BY MISSING JDK)**
+**Status:** **READY FOR EMULATOR EXECUTION (`DEBT-04` RESOLVED BY USER HOST SETUP)**
 
 ---
 
@@ -13,8 +13,8 @@
 | **Node.js** | `v24.21.0` | `node --version` → `v24.21.0` |
 | **npm** | `11.19.0` | `npm --version` → `11.19.0` |
 | **Git** | `2.55.0.windows.5` | `git --version` → `git version 2.55.0.windows.5` |
-| **JDK (`java` / `javac`)** | **NOT FOUND (BLOCKER)** | `java -version` & `javac -version` → `CommandNotFoundException` |
-| **Firebase CLI (`firebase`)** | Installed globally (`firebase.ps1`), unverified in sandbox | Sandbox blocks configstore access (`EPERM`); project-local `firebase-tools` devDependency recommended in Phase 3 |
+| **JDK (`java` / `javac`)** | **INSTALLED & VERIFIED (`21.0.13.1 LTS`)** | User host output: `openjdk version "21.0.13.1" 2026-11-17 LTS` (Temurin), `javac 21.0.13.1` |
+| **Firebase CLI (`firebase`)** | **INSTALLED & VERIFIED (`15.37.0`)** | User host output: `firebase --version` → `15.37.0` (project-local `firebase-tools` still recommended in Phase 3 for reproducibility) |
 | **Emulator & Dev Ports** | `4000, 5001, 9000, 9099, 5173, 4173` **FREE** | Verified no conflicting listeners |
 
 ---

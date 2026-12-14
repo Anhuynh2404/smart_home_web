@@ -13,19 +13,19 @@ interface SlidePowerSwitchProps {
 function ChevronTrackSvg({ direction }: { direction: 'right' | 'left' }) {
   return (
     <svg
-      viewBox="0 0 44 12"
+      viewBox="0 0 56 14"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={cn(
-        'h-2.5 w-10 shrink-0 text-[#9CA3AF] dark:text-[#6B7280] opacity-70',
+        'h-3 w-12 shrink-0 select-none text-gray-400/70 dark:text-gray-400/50',
         direction === 'left' && 'rotate-180'
       )}
     >
       <path
-        d="M5 2L9 6L5 10M15 2L19 6L15 10M25 2L29 6L25 10M35 2L39 6L35 10"
+        d="M6 2.5L10.5 7L6 11.5M19 2.5L23.5 7L19 11.5M32 2.5L36.5 7L32 11.5M45 2.5L49.5 7L45 11.5"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -34,10 +34,10 @@ function ChevronTrackSvg({ direction }: { direction: 'right' | 'left' }) {
 }
 
 /**
- * Custom rectangular slide-track power switch matching the reference Smart Home dashboard:
- * - OFF: Deep forest teal (#1A4D43) rounded-md power button on the left + single-line `>>>>` chevrons.
- * - ON:  Crisp crimson red (#C81E1E) rounded-md power button on the right + single-line `<<<<` chevrons.
- * - LOCK (MVP Read-only): Deep teal lock icon on the left; strictly non-interactive for SYS-FR-017.
+ * Tactile chunky slide-track power switch (h-11 / max-w-[168px]):
+ * - OFF: Deep forest teal (#1A4D43) 36x36 rounded-lg button on left + centered `>>>>` chevrons.
+ * - ON:  Crisp crimson red (#C81E1E) 36x36 rounded-lg button on right + centered `<<<<` chevrons.
+ * - LOCK (MVP Read-only): Deep teal 36x36 lock button on left; non-interactive per SYS-FR-017.
  */
 export function SlidePowerSwitch({
   isOn,
@@ -51,12 +51,12 @@ export function SlidePowerSwitch({
     return (
       <div
         aria-label={ariaLabel}
-        className="flex h-8 w-full items-center justify-between rounded-[8px] bg-[#EEF1F3] p-1 dark:bg-[#22353D]"
+        className="flex h-11 w-full max-w-[168px] items-center justify-between rounded-xl bg-[#ECEFF2] p-1 dark:bg-[#22353D]"
       >
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[#1A4D43] text-white shadow-sm">
-          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1A4D43] text-white shadow-sm">
+          <Lock className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         </span>
-        <span className="flex flex-1 items-center justify-center">
+        <span className="flex flex-1 select-none items-center justify-center">
           <ChevronTrackSvg direction="right" />
         </span>
       </div>
@@ -75,23 +75,23 @@ export function SlidePowerSwitch({
       disabled={disabled || loading}
       onClick={onToggle}
       className={cn(
-        'group flex h-8 w-full items-center justify-between rounded-[8px] bg-[#EEF1F3] p-1 transition-all duration-200 ease-out hover:bg-[#E4E9EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D43] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#22353D] dark:hover:bg-[#2A404A] dark:focus-visible:ring-[#2D8A78]',
+        'group flex h-11 w-full max-w-[168px] items-center justify-between rounded-xl bg-[#ECEFF2] p-1 transition-all duration-200 ease-out hover:bg-[#E3E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A4D43] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#22353D] dark:hover:bg-[#2A404A] dark:focus-visible:ring-[#2D8A78]',
         isOn ? 'flex-row-reverse' : 'flex-row'
       )}
     >
       <span
         className={cn(
-          'flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-white shadow-sm transition-all duration-200 ease-out',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white shadow-sm transition-transform duration-200 ease-out',
           isOn ? 'bg-[#C81E1E]' : 'bg-[#1A4D43] dark:bg-[#2D8A78]'
         )}
       >
         {loading ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} aria-hidden="true" />
         ) : (
-          <Power className="h-3.5 w-3.5" aria-hidden="true" />
+          <Power className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         )}
       </span>
-      <span className="flex flex-1 items-center justify-center">
+      <span className="flex flex-1 select-none items-center justify-center">
         <ChevronTrackSvg direction={isOn ? 'left' : 'right'} />
       </span>
     </button>

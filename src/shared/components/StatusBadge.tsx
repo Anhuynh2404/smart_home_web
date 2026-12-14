@@ -19,28 +19,38 @@ import { cn } from '@/shared/utilities/format';
 
 interface StatusStyle {
   className: string;
-  Icon: React.ComponentType<{ className?: string }>;
+  Icon: React.ComponentType<{ className?: string; strokeWidth?: string | number }>;
   spin?: boolean;
 }
 
+const TONE_ACTIVE =
+  'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/20';
+const TONE_NEUTRAL = 'bg-gray-100 text-gray-600 dark:bg-[#1D2E35] dark:text-gray-300';
+const TONE_WARNING =
+  'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-400/20';
+const TONE_DANGER =
+  'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/15 dark:bg-red-950/40 dark:text-red-300 dark:ring-red-400/20';
+const TONE_INFO =
+  'bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-400/20';
+
 const STATUS_STYLES: Record<UiStatusBadgeValue, StatusStyle> = {
-  ONLINE: { className: 'bg-success-bg text-success', Icon: Wifi },
-  OFFLINE: { className: 'bg-neutral-bg text-neutral', Icon: WifiOff },
-  ON: { className: 'bg-success-bg text-success', Icon: Power },
-  OFF: { className: 'bg-neutral-bg text-neutral', Icon: PowerOff },
-  UNKNOWN: { className: 'bg-neutral-bg text-neutral', Icon: HelpCircle },
-  PENDING: { className: 'bg-warning-bg text-warning', Icon: Loader2, spin: true },
-  SENT: { className: 'bg-info-bg text-info', Icon: Send },
-  SUCCESS: { className: 'bg-success-bg text-success', Icon: CheckCircle2 },
-  FAILED: { className: 'bg-danger-bg text-danger', Icon: XCircle },
-  TIMEOUT: { className: 'bg-danger-bg text-danger', Icon: ClockAlert },
-  EXPIRED: { className: 'bg-neutral-bg text-neutral', Icon: Clock },
-  STALE: { className: 'bg-warning-bg text-warning', Icon: Clock },
-  WARNING: { className: 'bg-warning-bg text-warning', Icon: AlertTriangle },
-  SYNCED: { className: 'bg-success-bg text-success', Icon: CheckCircle2 },
-  RUNNING: { className: 'bg-success-bg text-success', Icon: CheckCircle2 },
-  STOPPED: { className: 'bg-neutral-bg text-neutral', Icon: PowerOff },
-  ERROR: { className: 'bg-danger-bg text-danger', Icon: XCircle },
+  ONLINE: { className: TONE_ACTIVE, Icon: Wifi },
+  OFFLINE: { className: TONE_NEUTRAL, Icon: WifiOff },
+  ON: { className: TONE_ACTIVE, Icon: Power },
+  OFF: { className: TONE_NEUTRAL, Icon: PowerOff },
+  UNKNOWN: { className: TONE_NEUTRAL, Icon: HelpCircle },
+  PENDING: { className: TONE_WARNING, Icon: Loader2, spin: true },
+  SENT: { className: TONE_INFO, Icon: Send },
+  SUCCESS: { className: TONE_ACTIVE, Icon: CheckCircle2 },
+  FAILED: { className: TONE_DANGER, Icon: XCircle },
+  TIMEOUT: { className: TONE_DANGER, Icon: ClockAlert },
+  EXPIRED: { className: TONE_NEUTRAL, Icon: Clock },
+  STALE: { className: TONE_WARNING, Icon: Clock },
+  WARNING: { className: TONE_WARNING, Icon: AlertTriangle },
+  SYNCED: { className: TONE_ACTIVE, Icon: CheckCircle2 },
+  RUNNING: { className: TONE_ACTIVE, Icon: CheckCircle2 },
+  STOPPED: { className: TONE_NEUTRAL, Icon: PowerOff },
+  ERROR: { className: TONE_DANGER, Icon: XCircle },
 };
 
 export interface StatusBadgeProps {
@@ -56,12 +66,16 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
     <span
       data-status={status}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium',
         toneClass,
         className
       )}
     >
-      <Icon className={cn('h-3.5 w-3.5 shrink-0', spin && 'animate-spin')} aria-hidden="true" />
+      <Icon
+        className={cn('h-3.5 w-3.5 shrink-0', spin && 'animate-spin')}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
       <span>{t(`status.${status}`)}</span>
     </span>
   );

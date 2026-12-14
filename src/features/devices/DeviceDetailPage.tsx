@@ -203,31 +203,40 @@ export function DeviceDetailPage() {
           {history.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border text-secondary-foreground">
+            <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+              <table className="w-full text-left text-[13.5px]">
+                <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                   <tr>
-                    <th className="py-2 pr-3">Command ID</th>
-                    <th className="py-2 pr-3">Action</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 pr-3">Error</th>
-                    <th className="py-2 pr-3">Version</th>
-                    <th className="py-2">Issued At</th>
+                    <th className="px-4 py-3">Command ID</th>
+                    <th className="px-4 py-3">Action</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Error</th>
+                    <th className="px-4 py-3">Version</th>
+                    <th className="px-4 py-3">Issued At</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-border">
                   {history.map((c) => (
-                    <tr key={c.commandId}>
-                      <td className="py-2 pr-3 font-mono">{c.commandId.slice(0, 12)}</td>
-                      <td className="py-2 pr-3 font-mono">
+                    <tr
+                      key={c.commandId}
+                      className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                    >
+                      <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                        {c.commandId.slice(0, 12)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs">
                         {c.action}({c.params.power})
                       </td>
-                      <td className="py-2 pr-3">
+                      <td className="px-4 py-3.5">
                         <StatusBadge status={c.status} />
                       </td>
-                      <td className="py-2 pr-3 font-mono text-danger">{c.errorCode ?? '—'}</td>
-                      <td className="py-2 pr-3 tabular-nums">v{c.desiredVersion}</td>
-                      <td className="py-2 tabular-nums">{formatDateTime(c.issuedAt, locale)}</td>
+                      <td className="px-4 py-3.5 font-mono text-xs text-red-600 dark:text-red-400">
+                        {c.errorCode ?? '—'}
+                      </td>
+                      <td className="px-4 py-3.5 tabular-nums">v{c.desiredVersion}</td>
+                      <td className="px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                        {formatDateTime(c.issuedAt, locale)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

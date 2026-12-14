@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Play, Plus, ShieldAlert, Trash2 } from 'lucide-react';
+import { Play, Plus, ShieldAlert, Trash2, Workflow } from 'lucide-react';
 import type { PowerState } from '@/domain/entities';
 import { hasCapability } from '@/domain/services/permissions';
 import { useAppContext } from '@/app/providers/AppContext';
@@ -131,13 +131,13 @@ export function AutomationPage() {
                 placeholder="Rule name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-9 rounded-md border border-border-strong bg-canvas px-3 text-sm"
+                className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
               />
               <select
                 aria-label="Trigger type"
                 value={triggerType}
                 onChange={(e) => setTriggerType(e.target.value as typeof triggerType)}
-                className="h-9 rounded-md border border-border-strong bg-canvas px-2 text-xs"
+                className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
               >
                 <option value="TEMPERATURE_ABOVE">TEMPERATURE_ABOVE (with hysteresis)</option>
                 <option value="MOTION_DETECTED">MOTION_DETECTED (PIR)</option>
@@ -150,7 +150,7 @@ export function AutomationPage() {
                   max={80}
                   value={threshold}
                   onChange={(e) => setThreshold(Number(e.target.value))}
-                  className="h-9 rounded-md border border-border-strong bg-canvas px-3 text-sm"
+                  className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 text-sm tabular-nums text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                 />
               )}
               {triggerType === 'SCHEDULE' && (
@@ -158,14 +158,14 @@ export function AutomationPage() {
                   type="text"
                   value={cron}
                   onChange={(e) => setCron(e.target.value)}
-                  className="h-9 rounded-md border border-border-strong bg-canvas px-3 font-mono text-xs"
+                  className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3.5 font-mono text-xs text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                 />
               )}
               <select
                 aria-label="Action type"
                 value={actionType}
                 onChange={(e) => setActionType(e.target.value as typeof actionType)}
-                className="h-9 rounded-md border border-border-strong bg-canvas px-2 text-xs"
+                className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
               >
                 <option value="DEVICE_COMMAND">DEVICE_COMMAND (LAMP/FAN only)</option>
                 <option value="NOTIFY">NOTIFY (Security/Alert)</option>
@@ -176,7 +176,7 @@ export function AutomationPage() {
                     aria-label="Target device"
                     value={deviceId}
                     onChange={(e) => setDeviceId(e.target.value as typeof deviceId)}
-                    className="h-9 flex-1 rounded-md border border-border-strong bg-canvas px-2 text-xs"
+                    className="h-10 flex-1 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                   >
                     <option value="lamp-01">lamp-01</option>
                     <option value="fan-01">fan-01</option>
@@ -185,7 +185,7 @@ export function AutomationPage() {
                     aria-label="Target power"
                     value={power}
                     onChange={(e) => setPower(e.target.value as PowerState)}
-                    className="h-9 rounded-md border border-border-strong bg-canvas px-2 text-xs"
+                    className="h-10 rounded-xl border border-gray-200 bg-[#F8F9FA] px-3 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-[#18272D] dark:focus:bg-[#131F24]"
                   >
                     <option value="ON">ON</option>
                     <option value="OFF">OFF</option>
@@ -213,37 +213,48 @@ export function AutomationPage() {
       {appData.automations.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {appData.automations.map((rule) => (
-            <Card key={rule.ruleId}>
-              <CardHeader className="pb-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-sm">{rule.name}</CardTitle>
-                    <CardDescription className="font-mono text-[11px]">
-                      Trigger: {rule.trigger.type}
-                      {rule.trigger.threshold !== undefined ? ` > ${rule.trigger.threshold}°C` : ''}
-                      {rule.trigger.cron ? ` (${rule.trigger.cron})` : ''} → Action:{' '}
-                      {rule.action.type === 'DEVICE_COMMAND'
-                        ? `${rule.action.deviceId} ${rule.action.power}`
-                        : 'NOTIFY'}
-                    </CardDescription>
+            <Card key={rule.ruleId} className="flex h-full flex-col justify-between">
+              <div>
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-400/20">
+                        <Workflow className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <CardTitle className="text-[15px] font-semibold">{rule.name}</CardTitle>
+                        <CardDescription className="mt-0.5 font-mono text-xs tabular-nums">
+                          {rule.trigger.type}
+                          {rule.trigger.threshold !== undefined
+                            ? ` > ${rule.trigger.threshold}°C`
+                            : ''}
+                          {rule.trigger.cron ? ` (${rule.trigger.cron})` : ''} →{' '}
+                          {rule.action.type === 'DEVICE_COMMAND'
+                            ? `${rule.action.deviceId} ${rule.action.power}`
+                            : 'NOTIFY'}
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <StatusBadge status={rule.enabled ? 'ON' : 'OFF'} />
                   </div>
-                  <StatusBadge status={rule.enabled ? 'ON' : 'OFF'} />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs">
-                <p className="text-muted-foreground">
-                  Priority: {rule.priority} · Cooldown: {rule.cooldownSeconds}s · Override:{' '}
-                  {rule.manualOverrideSeconds}s · Policy: {rule.offlinePolicy} (ADR-014 PROPOSED)
-                </p>
-                {rule.lastRunAt && (
-                  <p className="tabular-nums text-secondary-foreground">
-                    Last run: {formatDateTime(rule.lastRunAt, locale)} ({rule.lastResult})
+                </CardHeader>
+                <CardContent className="space-y-2.5 pb-4 text-[13.5px]">
+                  <p className="rounded-xl bg-[#F8F9FA] px-3.5 py-2.5 text-[13px] text-gray-600 tabular-nums dark:bg-[#18272D] dark:text-secondary-foreground">
+                    Priority: {rule.priority} · Cooldown: {rule.cooldownSeconds}s · Override:{' '}
+                    {rule.manualOverrideSeconds}s · Policy: {rule.offlinePolicy} (ADR-014 PROPOSED)
                   </p>
-                )}
-                {canManage && (
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  {rule.lastRunAt && (
+                    <p className="text-[13px] text-gray-500 tabular-nums dark:text-muted-foreground">
+                      Last run: {formatDateTime(rule.lastRunAt, locale)} ({rule.lastResult})
+                    </p>
+                  )}
+                </CardContent>
+              </div>
+              {canManage && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-5 py-3.5 dark:border-border">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -269,21 +280,21 @@ export function AutomationPage() {
                           }
                         }}
                       >
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         {t('automation.simulateRun')}
                       </Button>
                     )}
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      aria-label={`Delete ${rule.name}`}
-                      onClick={() => void dataProvider.deleteAutomation(rule.ruleId, mockRole)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
                   </div>
-                )}
-              </CardContent>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${rule.name}`}
+                    onClick={() => void dataProvider.deleteAutomation(rule.ruleId, mockRole)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-colors hover:bg-red-100 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/60"
+                  >
+                    <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </Card>
           ))}
         </div>

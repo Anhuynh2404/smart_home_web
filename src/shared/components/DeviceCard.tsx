@@ -36,26 +36,33 @@ export function DeviceCard({
   const nextPower: PowerState = device.reportedState.power === 'ON' ? 'OFF' : 'ON';
 
   return (
-    <Card className="flex flex-col justify-between" data-testid={`device-card-${device.deviceId}`}>
+    <Card
+      className="flex h-full flex-col justify-between"
+      data-testid={`device-card-${device.deviceId}`}
+    >
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
-              <DeviceIcon className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#1A4D43] ring-1 ring-inset ring-teal-700/15 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-400/20">
+              <DeviceIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <CardTitle className="truncate">{device.name}</CardTitle>
-              <p className="font-mono text-xs text-secondary-foreground">{device.deviceId}</p>
+              <CardTitle className="truncate text-[15px] font-semibold">{device.name}</CardTitle>
+              <p className="font-mono text-xs text-gray-500 tabular-nums dark:text-muted-foreground">
+                {device.deviceId}
+              </p>
             </div>
           </div>
           <StatusBadge status={device.connection} />
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3 text-sm">
+      <CardContent className="flex-1 space-y-3 text-sm">
         {/* Reported state (truth) */}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-secondary-foreground">{t('device.reportedState')}</span>
+          <span className="text-[13.5px] text-gray-500 dark:text-secondary-foreground">
+            {t('device.reportedState')}
+          </span>
           {device.type === 'DOOR_LOCK' ? (
             <StatusBadge
               status={
@@ -69,10 +76,12 @@ export function DeviceCard({
           )}
         </div>
 
-        {/* Desired state (only for controllable loads, explicitly separated from reportedState) */}
+        {/* Desired state (explicitly separated from reportedState) */}
         {device.type !== 'DOOR_LOCK' && device.desiredState?.power && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-secondary-foreground">{t('device.desiredState')}</span>
+            <span className="text-[13.5px] text-gray-500 dark:text-secondary-foreground">
+              {t('device.desiredState')}
+            </span>
             <StatusBadge status={device.desiredState.power} />
           </div>
         )}
@@ -80,7 +89,9 @@ export function DeviceCard({
         {/* Latest command status */}
         {latestCommand && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-secondary-foreground">{t('device.commandStatus')}</span>
+            <span className="text-[13.5px] text-gray-500 dark:text-secondary-foreground">
+              {t('device.commandStatus')}
+            </span>
             <StatusBadge status={latestCommand.status} />
           </div>
         )}
@@ -88,14 +99,20 @@ export function DeviceCard({
         {/* Stale badge if stale */}
         {sync.isStaleData && device.lastSeen > 0 && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-secondary-foreground">{t('device.lastSeen')}</span>
+            <span className="text-[13.5px] text-gray-500 dark:text-secondary-foreground">
+              {t('device.lastSeen')}
+            </span>
             <StatusBadge status="STALE" />
           </div>
         )}
 
         {/* Open-loop honesty note */}
-        <div className="flex items-start gap-1.5 rounded-md bg-muted p-2 text-xs text-secondary-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-xl bg-[#F8F9FA] p-3 text-[13px] leading-relaxed text-gray-600 dark:bg-[#18272D] dark:text-secondary-foreground">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#1A4D43] dark:text-teal-300"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <span>
             {device.type === 'DOOR_LOCK'
               ? t('device.readOnlyDoor')
@@ -106,13 +123,13 @@ export function DeviceCard({
         </div>
 
         {device.lastSeen > 0 && (
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-[13px] text-gray-400 tabular-nums dark:text-muted-foreground">
             {t('device.lastSeen')}: {formatDateTime(device.lastSeen, locale)}
           </p>
         )}
       </CardContent>
 
-      <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-border">
         {device.type !== 'DOOR_LOCK' && device.controllable && canControl ? (
           <Button
             size="sm"
@@ -124,7 +141,7 @@ export function DeviceCard({
             {nextPower === 'ON' ? t('device.toggleOn') : t('device.toggleOff')}
           </Button>
         ) : (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-medium text-gray-400 dark:text-muted-foreground">
             {device.type === 'DOOR_LOCK' ? t('status.UNKNOWN') : ''}
           </span>
         )}

@@ -49,7 +49,7 @@ export function DevicesPage() {
             aria-label={t('devices.filterByType')}
             value={filterType}
             onChange={(e) => setFilterType(e.target.value as typeof filterType)}
-            className="h-9 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium text-foreground"
+            className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface dark:text-foreground"
           >
             <option value="ALL">{t('common.all')}</option>
             <option value="LAMP">LAMP</option>

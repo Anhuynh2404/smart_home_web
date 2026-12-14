@@ -161,32 +161,37 @@ export function LogsPage() {
           placeholder={t('common.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="ml-auto h-9 w-full max-w-xs rounded-md border border-border-strong bg-surface px-3 text-sm"
+          className="ml-auto h-10 w-full max-w-xs rounded-xl border border-gray-200 bg-white px-3.5 text-sm text-foreground transition-colors focus:border-[#1A4D43] focus:outline-none focus:ring-2 focus:ring-[#1A4D43]/15 dark:border-border dark:bg-surface"
         />
       </div>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-5">
           {tab === 'events' &&
             (events.length === 0 ? (
               <EmptyState />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border text-secondary-foreground">
+              <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                     <tr>
-                      <th className="py-2 pr-3">Time</th>
-                      <th className="py-2 pr-3">Level</th>
-                      <th className="py-2 pr-3">Source</th>
-                      <th className="py-2 pr-3">Category</th>
-                      <th className="py-2">Code</th>
+                      <th className="px-4 py-3">Time</th>
+                      <th className="px-4 py-3">Level</th>
+                      <th className="px-4 py-3">Source</th>
+                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3">Code</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-gray-100 dark:divide-border">
                     {events.map((e) => (
-                      <tr key={e.eventId}>
-                        <td className="py-2 pr-3 tabular-nums">{formatDateTime(e.ts, locale)}</td>
-                        <td className="py-2 pr-3">
+                      <tr
+                        key={e.eventId}
+                        className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                          {formatDateTime(e.ts, locale)}
+                        </td>
+                        <td className="px-4 py-3.5">
                           <StatusBadge
                             status={
                               e.level === 'ERROR' || e.level === 'SECURITY'
@@ -197,9 +202,9 @@ export function LogsPage() {
                             }
                           />
                         </td>
-                        <td className="py-2 pr-3 font-mono">{e.source}</td>
-                        <td className="py-2 pr-3 font-mono">{e.category}</td>
-                        <td className="py-2 font-mono">{e.code}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{e.source}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{e.category}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{e.code}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -211,29 +216,36 @@ export function LogsPage() {
             (commands.length === 0 ? (
               <EmptyState />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border text-secondary-foreground">
+              <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                     <tr>
-                      <th className="py-2 pr-3">Command ID</th>
-                      <th className="py-2 pr-3">Device</th>
-                      <th className="py-2 pr-3">Action</th>
-                      <th className="py-2 pr-3">Status</th>
-                      <th className="py-2">Issued At</th>
+                      <th className="px-4 py-3">Command ID</th>
+                      <th className="px-4 py-3">Device</th>
+                      <th className="px-4 py-3">Action</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Issued At</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-gray-100 dark:divide-border">
                     {commands.map((c) => (
-                      <tr key={c.commandId}>
-                        <td className="py-2 pr-3 font-mono">{c.commandId.slice(0, 12)}</td>
-                        <td className="py-2 pr-3 font-mono">{c.deviceId}</td>
-                        <td className="py-2 pr-3 font-mono">
+                      <tr
+                        key={c.commandId}
+                        className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                      >
+                        <td className="px-4 py-3.5 font-mono text-xs tabular-nums">
+                          {c.commandId.slice(0, 12)}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{c.deviceId}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">
                           {c.action}({c.params.power})
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="px-4 py-3.5">
                           <StatusBadge status={c.status} />
                         </td>
-                        <td className="py-2 tabular-nums">{formatDateTime(c.issuedAt, locale)}</td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                          {formatDateTime(c.issuedAt, locale)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -245,27 +257,32 @@ export function LogsPage() {
             (audits.length === 0 ? (
               <EmptyState />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border text-secondary-foreground">
+              <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-border">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="bg-[#F8F9FA] text-xs font-semibold uppercase tracking-wide text-[#6B7280] dark:bg-[#18272D] dark:text-muted-foreground">
                     <tr>
-                      <th className="py-2 pr-3">Time</th>
-                      <th className="py-2 pr-3">Actor Role</th>
-                      <th className="py-2 pr-3">Action</th>
-                      <th className="py-2 pr-3">Target</th>
-                      <th className="py-2">Outcome</th>
+                      <th className="px-4 py-3">Time</th>
+                      <th className="px-4 py-3">Actor Role</th>
+                      <th className="px-4 py-3">Action</th>
+                      <th className="px-4 py-3">Target</th>
+                      <th className="px-4 py-3">Outcome</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-gray-100 dark:divide-border">
                     {audits.map((a) => (
-                      <tr key={a.auditId}>
-                        <td className="py-2 pr-3 tabular-nums">{formatDateTime(a.ts, locale)}</td>
-                        <td className="py-2 pr-3 font-mono">{a.actorRole}</td>
-                        <td className="py-2 pr-3 font-mono">{a.action}</td>
-                        <td className="py-2 pr-3 font-mono">
+                      <tr
+                        key={a.auditId}
+                        className="transition-colors hover:bg-gray-50/70 dark:hover:bg-[#18272D]/60"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3.5 text-gray-500 tabular-nums dark:text-muted-foreground">
+                          {formatDateTime(a.ts, locale)}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{a.actorRole}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{a.action}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">
                           {a.targetType}:{a.targetId}
                         </td>
-                        <td className="py-2">
+                        <td className="px-4 py-3.5">
                           <StatusBadge status={a.outcome === 'SUCCESS' ? 'SUCCESS' : 'FAILED'} />
                         </td>
                       </tr>

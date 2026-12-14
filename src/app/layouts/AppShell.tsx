@@ -519,10 +519,10 @@ export function AppShell() {
             </div>
           </header>
 
-          {/* Main Content Container (Only scrollable pane; pb-20 clears floating Simulation bar) */}
+          {/* Main Content Container (Only scrollable pane; pb-24 clears floating Simulation bar) */}
           <main
             id="main-content"
-            className="flex-1 overflow-y-auto px-4 pb-20 pt-5 sm:px-6 sm:pb-20 sm:pt-5"
+            className="flex-1 overflow-y-auto px-4 pb-24 pt-5 sm:px-6 sm:pb-24 sm:pt-5"
           >
             <div className="mx-auto max-w-[1440px]">
               <Outlet />

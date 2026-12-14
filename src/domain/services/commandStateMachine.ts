@@ -117,10 +117,7 @@ export interface AckReconciliationOutcome {
   command: CommandEntity;
   reportedState: DeviceReportedState;
   eventCode:
-    | 'ACK_APPLIED'
-    | 'DUPLICATE_IGNORED'
-    | 'LATE_ACK_RECONCILED'
-    | 'OUT_OF_ORDER_ACK_IGNORED';
+    'ACK_APPLIED' | 'DUPLICATE_IGNORED' | 'LATE_ACK_RECONCILED' | 'OUT_OF_ORDER_ACK_IGNORED';
 }
 
 /**

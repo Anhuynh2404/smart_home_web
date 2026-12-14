@@ -4,7 +4,17 @@
   "title": "AuditLog",
   "type": "object",
   "additionalProperties": false,
-  "required": ["auditId", "ts", "actorUid", "actorRole", "action", "targetType", "targetId", "outcome", "schemaVersion"],
+  "required": [
+    "auditId",
+    "ts",
+    "actorUid",
+    "actorRole",
+    "action",
+    "targetType",
+    "targetId",
+    "outcome",
+    "schemaVersion"
+  ],
   "properties": {
     "auditId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
     "ts": { "type": "integer", "minimum": 0 },

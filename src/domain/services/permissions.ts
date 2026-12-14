@@ -57,12 +57,7 @@ const ROLE_PERMISSIONS: Record<UserRole, ReadonlySet<AppCapability>> = {
     'VIEW_NOTIFICATIONS',
     'VIEW_DIAGNOSTICS',
   ]),
-  VIEWER: new Set([
-    'VIEW_OVERVIEW',
-    'VIEW_DEVICES',
-    'VIEW_ENVIRONMENT',
-    'VIEW_NOTIFICATIONS',
-  ]),
+  VIEWER: new Set(['VIEW_OVERVIEW', 'VIEW_DEVICES', 'VIEW_ENVIRONMENT', 'VIEW_NOTIFICATIONS']),
 };
 
 /**

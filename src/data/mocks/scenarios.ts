@@ -93,7 +93,9 @@ export function buildMockDataset(scenario: MockScenarioId = 'normal-online'): Mo
           : 'SUCCESS';
 
   const lampReportedPower =
-    scenario === 'command-pending' || scenario === 'command-failed' || scenario === 'command-timeout'
+    scenario === 'command-pending' ||
+    scenario === 'command-failed' ||
+    scenario === 'command-timeout'
       ? 'OFF'
       : 'ON';
 
@@ -249,7 +251,9 @@ export function buildMockDataset(scenario: MockScenarioId = 'normal-online'): Mo
       expiresAt: now + 7_000,
       ackDeadline: now + 2_000,
       sentAt: now - 7_500,
-      ...(lampCommandStatus === 'SUCCESS' ? { ackedAt: now - 6_900, resultState: { power: 'ON' as const } } : {}),
+      ...(lampCommandStatus === 'SUCCESS'
+        ? { ackedAt: now - 6_900, resultState: { power: 'ON' as const } }
+        : {}),
       updatedAt: now - 6_900,
       schemaVersion: 1,
     },

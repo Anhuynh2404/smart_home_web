@@ -26,7 +26,13 @@ import { hasCapability } from '@/domain/services/permissions';
 import { MOCK_NOW_MS } from '@/data/mocks/scenarios';
 import { useAppContext } from '@/app/providers/AppContext';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/Card';
 import { StatusBadge } from '@/shared/components/StatusBadge';
 import { SensorCard } from '@/shared/components/SensorCard';
 import { DeviceCard } from '@/shared/components/DeviceCard';
@@ -147,7 +153,10 @@ export function OverviewPage() {
       <PageHeader title={t('dashboard.title')} description={t('dashboard.description')} />
 
       {/* System status KPI row */}
-      <section aria-label={t('dashboard.systemStatus')} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label={t('dashboard.systemStatus')}
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t('dashboard.gatewayStatus')}</CardTitle>
@@ -172,7 +181,9 @@ export function OverviewPage() {
 
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('dashboard.faceServiceStatus')}</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t('dashboard.faceServiceStatus')}
+            </CardTitle>
             <ScanFace className="h-4 w-4 text-primary" aria-hidden="true" />
           </CardHeader>
           <CardContent className="space-y-1">
@@ -197,7 +208,9 @@ export function OverviewPage() {
 
       {/* Sensors */}
       <section aria-label={t('dashboard.environmentSection')} className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">{t('dashboard.environmentSection')}</h2>
+        <h2 className="text-base font-semibold text-foreground">
+          {t('dashboard.environmentSection')}
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sensors.map((sensor) => (
             <SensorCard
@@ -290,7 +303,9 @@ export function OverviewPage() {
                   className="space-y-1.5 rounded-md border border-border bg-canvas p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-muted-foreground">{ev.eventId.slice(0, 8)}</span>
+                    <span className="font-mono text-muted-foreground">
+                      {ev.eventId.slice(0, 8)}
+                    </span>
                     <StatusBadge
                       status={ev.recognition.result === 'ACCEPTED' ? 'SUCCESS' : 'FAILED'}
                     />

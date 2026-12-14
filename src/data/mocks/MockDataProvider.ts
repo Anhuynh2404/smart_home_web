@@ -57,8 +57,9 @@ export class MockDataProvider implements DataProvider {
     return structuredClone(this.dataset.sensors);
   }
 
-  async getTelemetrySeries(_hours: number): Promise<TelemetryPoint[]> {
-    return structuredClone(this.dataset.telemetrySeries);
+  async getTelemetrySeries(hours: number): Promise<TelemetryPoint[]> {
+    const cutoff = MOCK_NOW_MS - Math.max(1, hours) * 3600_000;
+    return structuredClone(this.dataset.telemetrySeries.filter((pt) => pt.ts >= cutoff));
   }
 
   async getCommands(deviceId?: string): Promise<CommandEntity[]> {

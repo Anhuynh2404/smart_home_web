@@ -15,11 +15,7 @@ export function formatNumber(
   return new Intl.NumberFormat(tag, options).format(value);
 }
 
-export function formatDateTime(
-  ts: number,
-  locale: Locale,
-  timeZone = 'Asia/Ho_Chi_Minh'
-): string {
+export function formatDateTime(ts: number, locale: Locale, timeZone = 'Asia/Ho_Chi_Minh'): string {
   const tag = locale === 'vi' ? 'vi-VN' : 'en-US';
   return new Intl.DateTimeFormat(tag, {
     timeZone,

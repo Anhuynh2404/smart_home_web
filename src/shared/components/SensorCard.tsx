@@ -19,17 +19,15 @@ export function SensorCard({ sensor, nowMs, staleSeconds }: SensorCardProps) {
   const { quality, value, state, measuredAt } = sensor.reading;
 
   const Icon =
-    sensor.kind === 'TEMPERATURE'
-      ? Thermometer
-      : sensor.kind === 'HUMIDITY'
-        ? Droplets
-        : Activity;
+    sensor.kind === 'TEMPERATURE' ? Thermometer : sensor.kind === 'HUMIDITY' ? Droplets : Activity;
 
   const unitLabel = sensor.unit === 'C' ? '°C' : sensor.unit === 'PERCENT' ? '%' : '';
 
   const renderPrimaryValue = () => {
     if (quality === 'INVALID') {
-      return <span className="text-base font-semibold text-danger">{t('sensor.invalidReading')}</span>;
+      return (
+        <span className="text-base font-semibold text-danger">{t('sensor.invalidReading')}</span>
+      );
     }
     if (quality === 'UNKNOWN') {
       return (

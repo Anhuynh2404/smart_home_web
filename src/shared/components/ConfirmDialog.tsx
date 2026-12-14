@@ -61,8 +61,12 @@ export function ConfirmDialog({
 
           {requiredConfirmText && (
             <div className="mt-4 space-y-1.5">
-              <label htmlFor="confirm-text-input" className="block text-xs font-medium text-foreground">
-                {t('dialog.typeToConfirm')}: <span className="font-mono">{requiredConfirmText}</span>
+              <label
+                htmlFor="confirm-text-input"
+                className="block text-xs font-medium text-foreground"
+              >
+                {t('dialog.typeToConfirm')}:{' '}
+                <span className="font-mono">{requiredConfirmText}</span>
               </label>
               <input
                 id="confirm-text-input"

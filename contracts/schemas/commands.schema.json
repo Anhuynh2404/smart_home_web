@@ -4,7 +4,21 @@
   "title": "Command",
   "type": "object",
   "additionalProperties": false,
-  "required": ["commandId", "deviceId", "action", "params", "status", "source", "issuedBy", "desiredVersion", "issuedAt", "expiresAt", "ackDeadline", "updatedAt", "schemaVersion"],
+  "required": [
+    "commandId",
+    "deviceId",
+    "action",
+    "params",
+    "status",
+    "source",
+    "issuedBy",
+    "desiredVersion",
+    "issuedAt",
+    "expiresAt",
+    "ackDeadline",
+    "updatedAt",
+    "schemaVersion"
+  ],
   "properties": {
     "commandId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
     "deviceId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
@@ -17,7 +31,10 @@
         "power": { "type": "string", "enum": ["ON", "OFF"] }
       }
     },
-    "status": { "type": "string", "enum": ["PENDING", "SENT", "SUCCESS", "FAILED", "TIMEOUT", "EXPIRED"] },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "SENT", "SUCCESS", "FAILED", "TIMEOUT", "EXPIRED"]
+    },
     "errorCode": {
       "type": "string",
       "enum": [

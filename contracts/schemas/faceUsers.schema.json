@@ -5,11 +5,23 @@
   "description": "Metadata only. Biometric images, embeddings, vectors, or templates are strictly forbidden (SYS-NFR-004, SEC-006).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["faceUserId", "displayName", "status", "consentRecordedAt", "consentRecordedBy", "createdAt", "updatedAt", "schemaVersion"],
+  "required": [
+    "faceUserId",
+    "displayName",
+    "status",
+    "consentRecordedAt",
+    "consentRecordedBy",
+    "createdAt",
+    "updatedAt",
+    "schemaVersion"
+  ],
   "properties": {
     "faceUserId": { "type": "string", "pattern": "^fu_[0-9A-HJKMNP-TV-Z]{26}$" },
     "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
-    "status": { "type": "string", "enum": ["PENDING_ENROLLMENT", "ACTIVE", "INACTIVE", "PENDING_DELETION", "ENROLLMENT_FAILED"] },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING_ENROLLMENT", "ACTIVE", "INACTIVE", "PENDING_DELETION", "ENROLLMENT_FAILED"]
+    },
     "linkedUid": { "type": "string", "minLength": 1, "maxLength": 128 },
     "sampleCount": { "type": "integer", "minimum": 0 },
     "modelVersion": { "type": "string" },

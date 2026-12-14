@@ -4,13 +4,25 @@
   "title": "SystemEvent",
   "type": "object",
   "additionalProperties": false,
-  "required": ["eventId", "ts", "level", "source", "category", "code", "messageKey", "schemaVersion"],
+  "required": [
+    "eventId",
+    "ts",
+    "level",
+    "source",
+    "category",
+    "code",
+    "messageKey",
+    "schemaVersion"
+  ],
   "properties": {
     "eventId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
     "ts": { "type": "integer", "minimum": 0 },
     "level": { "type": "string", "enum": ["DEBUG", "INFO", "WARNING", "ERROR", "SECURITY"] },
     "source": { "type": "string", "enum": ["FUNCTION", "GATEWAY", "NODE", "WEB"] },
-    "category": { "type": "string", "enum": ["CONNECTION", "COMMAND", "FACE", "ACCESS", "AUTOMATION", "SYSTEM"] },
+    "category": {
+      "type": "string",
+      "enum": ["CONNECTION", "COMMAND", "FACE", "ACCESS", "AUTOMATION", "SYSTEM"]
+    },
     "code": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
     "messageKey": { "type": "string", "minLength": 1 },
     "params": {

@@ -21,20 +21,21 @@ export function createProviderBundle(
 ): ProviderBundle {
   const isDemoBuild = buildMode === 'demo';
   const isDevOrTest = buildMode === 'development' || buildMode === 'test';
+  if (requestedMode === 'mock' && buildMode === 'production') {
+    return {
+      mode: 'firebase',
+      isDemoArtifact: false,
+      dataProvider: null,
+      faceServiceProvider: null,
+      unavailableReason:
+        'MockDataProvider is strictly disabled in production builds. Configure FirebaseDataProvider in Phase 3.',
+    };
+  }
+
   const effectiveMode: ProviderMode =
     requestedMode === 'firebase' ? 'firebase' : isDevOrTest || isDemoBuild ? 'mock' : 'firebase';
 
   if (effectiveMode === 'mock') {
-    if (buildMode === 'production') {
-      return {
-        mode: 'firebase',
-        isDemoArtifact: false,
-        dataProvider: null,
-        faceServiceProvider: null,
-        unavailableReason:
-          'MockDataProvider is strictly disabled in production builds. Configure FirebaseDataProvider in Phase 3.',
-      };
-    }
     return {
       mode: 'mock',
       isDemoArtifact: isDemoBuild,

@@ -32,20 +32,10 @@ export type CommandErrorCode =
 export type CommandSource = 'USER' | 'AUTOMATION';
 export type FaceServiceState = 'RUNNING' | 'STOPPED' | 'ERROR' | 'UNKNOWN';
 export type FaceUserStatus =
-  | 'PENDING_ENROLLMENT'
-  | 'ACTIVE'
-  | 'INACTIVE'
-  | 'PENDING_DELETION'
-  | 'ENROLLMENT_FAILED';
+  'PENDING_ENROLLMENT' | 'ACTIVE' | 'INACTIVE' | 'PENDING_DELETION' | 'ENROLLMENT_FAILED';
 export type FaceRequestType = 'ENROLL' | 'SET_ACTIVE' | 'DELETE';
 export type FaceRequestStatus =
-  | 'QUEUED'
-  | 'AWAITING_SUBJECT'
-  | 'IN_PROGRESS'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'CANCELLED'
-  | 'EXPIRED';
+  'QUEUED' | 'AWAITING_SUBJECT' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
 export type FaceFailureReason =
   | 'LOW_QUALITY'
   | 'DUPLICATE_SUSPECTED'
@@ -56,27 +46,12 @@ export type FaceFailureReason =
   | 'VERIFY_FAILED';
 export type RecognitionResult = 'ACCEPTED' | 'REJECTED';
 export type RecognitionReason =
-  | 'ok'
-  | 'below_threshold'
-  | 'low_margin'
-  | 'inactive'
-  | 'expired'
-  | 'low_quality'
-  | 'cooldown';
+  'ok' | 'below_threshold' | 'low_margin' | 'inactive' | 'expired' | 'low_quality' | 'cooldown';
 export type AuthorizationResult = 'GRANTED' | 'DENIED' | 'NOT_EVALUATED';
 export type AuthorizationReason =
-  | 'OK'
-  | 'USER_INACTIVE'
-  | 'RECOGNITION_REJECTED'
-  | 'CONTROLLER_DISABLED'
-  | 'FAIL_CLOSED';
+  'OK' | 'USER_INACTIVE' | 'RECOGNITION_REJECTED' | 'CONTROLLER_DISABLED' | 'FAIL_CLOSED';
 export type ActuatorResult =
-  | 'NOT_ATTEMPTED'
-  | 'COMMANDED'
-  | 'ACKED'
-  | 'FAILED'
-  | 'TIMEOUT'
-  | 'UNAVAILABLE';
+  'NOT_ATTEMPTED' | 'COMMANDED' | 'ACKED' | 'FAILED' | 'TIMEOUT' | 'UNAVAILABLE';
 export type NotificationSeverity = 'INFO' | 'WARNING' | 'CRITICAL';
 export type NotificationType =
   | 'SECURITY_ALERT'
@@ -89,12 +64,7 @@ export type NotificationType =
 export type SystemEventLevel = 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR' | 'SECURITY';
 export type SystemEventSource = 'FUNCTION' | 'GATEWAY' | 'NODE' | 'WEB';
 export type SystemEventCategory =
-  | 'CONNECTION'
-  | 'COMMAND'
-  | 'FACE'
-  | 'ACCESS'
-  | 'AUTOMATION'
-  | 'SYSTEM';
+  'CONNECTION' | 'COMMAND' | 'FACE' | 'ACCESS' | 'AUTOMATION' | 'SYSTEM';
 
 export type UiStatusBadgeValue =
   | 'ONLINE'

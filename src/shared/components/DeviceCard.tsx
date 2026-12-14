@@ -30,8 +30,7 @@ export function DeviceCard({
   const locale: Locale = i18n.language === 'en' ? 'en' : 'vi';
   const sync = deriveSyncState(device, latestCommand, nowMs, staleSeconds);
 
-  const DeviceIcon =
-    device.type === 'LAMP' ? Lightbulb : device.type === 'FAN' ? Fan : DoorClosed;
+  const DeviceIcon = device.type === 'LAMP' ? Lightbulb : device.type === 'FAN' ? Fan : DoorClosed;
 
   const isPending = sync.syncState === 'PENDING';
   const nextPower: PowerState = device.reportedState.power === 'ON' ? 'OFF' : 'ON';

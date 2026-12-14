@@ -4,7 +4,20 @@
   "title": "AutomationRule",
   "type": "object",
   "additionalProperties": false,
-  "required": ["ruleId", "name", "enabled", "trigger", "action", "priority", "cooldownSeconds", "manualOverrideSeconds", "offlinePolicy", "createdBy", "updatedAt", "schemaVersion"],
+  "required": [
+    "ruleId",
+    "name",
+    "enabled",
+    "trigger",
+    "action",
+    "priority",
+    "cooldownSeconds",
+    "manualOverrideSeconds",
+    "offlinePolicy",
+    "createdBy",
+    "updatedAt",
+    "schemaVersion"
+  ],
   "properties": {
     "ruleId": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 60 },
@@ -37,7 +50,10 @@
     "manualOverrideSeconds": { "type": "integer", "minimum": 0 },
     "offlinePolicy": { "type": "string", "enum": ["GATEWAY", "CLOUD_ONLY"] },
     "lastRunAt": { "type": "integer", "minimum": 0 },
-    "lastResult": { "type": "string", "enum": ["SUCCESS", "FAILED", "SKIPPED_COOLDOWN", "SKIPPED_OVERRIDE", "SKIPPED_OFFLINE"] },
+    "lastResult": {
+      "type": "string",
+      "enum": ["SUCCESS", "FAILED", "SKIPPED_COOLDOWN", "SKIPPED_OVERRIDE", "SKIPPED_OFFLINE"]
+    },
     "createdBy": { "type": "string", "minLength": 1 },
     "updatedAt": { "type": "integer", "minimum": 0 },
     "schemaVersion": { "type": "integer", "const": 1 }

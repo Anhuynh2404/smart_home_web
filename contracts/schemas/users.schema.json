@@ -4,7 +4,16 @@
   "title": "User",
   "type": "object",
   "additionalProperties": false,
-  "required": ["uid", "displayName", "email", "locale", "theme", "homeId", "createdAt", "schemaVersion"],
+  "required": [
+    "uid",
+    "displayName",
+    "email",
+    "locale",
+    "theme",
+    "homeId",
+    "createdAt",
+    "schemaVersion"
+  ],
   "properties": {
     "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
     "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },

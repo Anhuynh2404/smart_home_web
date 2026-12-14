@@ -4,7 +4,19 @@
   "title": "Device",
   "type": "object",
   "additionalProperties": false,
-  "required": ["deviceId", "type", "name", "nodeId", "controllable", "hardwareStatus", "reportedState", "connection", "lastSeen", "updatedAt", "schemaVersion"],
+  "required": [
+    "deviceId",
+    "type",
+    "name",
+    "nodeId",
+    "controllable",
+    "hardwareStatus",
+    "reportedState",
+    "connection",
+    "lastSeen",
+    "updatedAt",
+    "schemaVersion"
+  ],
   "properties": {
     "deviceId": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
     "type": { "type": "string", "enum": ["LAMP", "FAN", "DOOR_LOCK"] },

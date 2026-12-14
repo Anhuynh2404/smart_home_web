@@ -5,7 +5,16 @@
   "description": "Records 5 independent facts: recognition, authorization, actuator, physical door position, physical lock state (SYS-FR-009).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["eventId", "ts", "gatewayId", "recognition", "authorization", "actuator", "doorState", "schemaVersion"],
+  "required": [
+    "eventId",
+    "ts",
+    "gatewayId",
+    "recognition",
+    "authorization",
+    "actuator",
+    "doorState",
+    "schemaVersion"
+  ],
   "properties": {
     "eventId": { "type": "string", "format": "uuid" },
     "ts": { "type": "integer", "minimum": 0 },
@@ -17,7 +26,18 @@
       "required": ["result", "reason"],
       "properties": {
         "result": { "type": "string", "enum": ["ACCEPTED", "REJECTED"] },
-        "reason": { "type": "string", "enum": ["ok", "below_threshold", "low_margin", "inactive", "expired", "low_quality", "cooldown"] },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "below_threshold",
+            "low_margin",
+            "inactive",
+            "expired",
+            "low_quality",
+            "cooldown"
+          ]
+        },
         "score": { "type": "number" },
         "margin": { "type": "number" },
         "latencyMs": { "type": "integer", "minimum": 0 },
@@ -30,7 +50,16 @@
       "required": ["result", "reason"],
       "properties": {
         "result": { "type": "string", "enum": ["GRANTED", "DENIED", "NOT_EVALUATED"] },
-        "reason": { "type": "string", "enum": ["OK", "USER_INACTIVE", "RECOGNITION_REJECTED", "CONTROLLER_DISABLED", "FAIL_CLOSED"] }
+        "reason": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "USER_INACTIVE",
+            "RECOGNITION_REJECTED",
+            "CONTROLLER_DISABLED",
+            "FAIL_CLOSED"
+          ]
+        }
       }
     },
     "actuator": {
@@ -38,7 +67,10 @@
       "additionalProperties": false,
       "required": ["result"],
       "properties": {
-        "result": { "type": "string", "enum": ["NOT_ATTEMPTED", "COMMANDED", "ACKED", "FAILED", "TIMEOUT", "UNAVAILABLE"] },
+        "result": {
+          "type": "string",
+          "enum": ["NOT_ATTEMPTED", "COMMANDED", "ACKED", "FAILED", "TIMEOUT", "UNAVAILABLE"]
+        },
         "updatedAt": { "type": "integer", "minimum": 0 }
       }
     },

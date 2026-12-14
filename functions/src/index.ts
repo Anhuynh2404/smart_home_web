@@ -305,11 +305,22 @@ export const sweepExpiredCommands = onCall({ region: REGION }, async (request) =
       }
 
       if (nextStatus) {
-        await db.ref(`homes/${ctx.homeId}/commands/${cmd.commandId}`).update({
-          status: nextStatus,
-          errorCode: nextStatus === 'EXPIRED' ? 'EXPIRED_AT_NODE' : 'DEVICE_OFFLINE',
-          updatedAt: now,
+        let transitioned = false;
+        await db.ref(`homes/${ctx.homeId}/commands/${cmd.commandId}`).transaction((current) => {
+          if (current === null) return current;
+          if (current.status !== 'PENDING' && current.status !== 'SENT') {
+            return; // already terminal (e.g. concurrent Gateway ACK won)
+          }
+          transitioned = true;
+          return {
+            ...current,
+            status: nextStatus,
+            errorCode: nextStatus === 'EXPIRED' ? 'EXPIRED_AT_NODE' : 'DEVICE_OFFLINE',
+            updatedAt: now,
+          };
         });
+
+        if (!transitioned) continue;
 
         const devRef = db.ref(`homes/${ctx.homeId}/devices/${cmd.deviceId}/pendingCommandId`);
         const pendingSnap = await devRef.get();
@@ -327,15 +338,23 @@ export const sweepExpiredCommands = onCall({ region: REGION }, async (request) =
         });
 
         if (cmd.issuedBy && !cmd.issuedBy.startsWith('automation:')) {
-          await createNotification(ctx.homeId, cmd.issuedBy, {
-            type: 'COMMAND_FAILED',
-            severity: 'WARNING',
-            titleKey: 'notif.command_failed.title',
-            bodyKey: 'notif.command_failed.body',
-            params: { deviceId: cmd.deviceId, status: nextStatus },
-            refType: 'command',
-            refId: cmd.commandId,
-          });
+          const notifSnap = await db.ref(`homes/${ctx.homeId}/notifications/${cmd.issuedBy}`).get();
+          const alreadyNotified =
+            notifSnap.exists() &&
+            Object.values(notifSnap.val() as Record<string, { refId?: string }>).some(
+              (n) => n.refId === cmd.commandId
+            );
+          if (!alreadyNotified) {
+            await createNotification(ctx.homeId, cmd.issuedBy, {
+              type: 'COMMAND_FAILED',
+              severity: 'WARNING',
+              titleKey: 'notif.command_failed.title',
+              bodyKey: 'notif.command_failed.body',
+              params: { deviceId: cmd.deviceId, status: nextStatus },
+              refType: 'command',
+              refId: cmd.commandId,
+            });
+          }
         }
         updated.push(cmd.commandId);
       }

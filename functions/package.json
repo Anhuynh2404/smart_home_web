@@ -1,6 +1,6 @@
 {
   "name": "smart-home-functions",
-  "version": "0.4.0-dev",
+  "version": "0.4.1-dev",
   "private": true,
   "description": "Smart Home IoT Cloud Functions (Phase 3 Local Emulator Suite)",
   "main": "lib/index.js",

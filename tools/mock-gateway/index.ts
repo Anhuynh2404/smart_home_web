@@ -460,6 +460,143 @@ export class MockIotGateway {
     }
   }
 
+  /**
+   * Validates and applies an external/simulated execution acknowledgement (Task 05 / CMD-20).
+   * Rejects ACKs with wrong homeId, unknown commandId, mismatched deviceId, invalid version,
+   * or out-of-order version without mutating authoritative reportedState.
+   */
+  async applyExecutionAck(ack: {
+    homeId: string;
+    commandId: string;
+    deviceId: string;
+    power: 'ON' | 'OFF';
+    desiredVersion: number;
+    status: 'SUCCESS' | 'FAILED';
+  }): Promise<{ accepted: boolean; reason?: string }> {
+    const db = this.db();
+    if (ack.homeId !== this.homeId) {
+      await this.writeSystemEvent('WARNING', 'COMMAND', 'INVALID_ACK_REJECTED', 'event.invalid_ack', {
+        reason: 'HOME_MISMATCH',
+        commandId: ack.commandId,
+      });
+      return { accepted: false, reason: 'HOME_MISMATCH' };
+    }
+    const base = `homes/${this.homeId}`;
+    const cmdSnap = await db.ref(`${base}/commands/${ack.commandId}`).get();
+    if (!cmdSnap.exists()) {
+      await this.writeSystemEvent('WARNING', 'COMMAND', 'INVALID_ACK_REJECTED', 'event.invalid_ack', {
+        reason: 'UNKNOWN_COMMAND',
+        commandId: ack.commandId,
+      });
+      return { accepted: false, reason: 'UNKNOWN_COMMAND' };
+    }
+    const cmd = cmdSnap.val() as {
+      commandId: string;
+      deviceId: string;
+      status: string;
+      desiredVersion: number;
+    };
+    if (cmd.deviceId !== ack.deviceId) {
+      await this.writeSystemEvent('WARNING', 'COMMAND', 'INVALID_ACK_REJECTED', 'event.invalid_ack', {
+        reason: 'DEVICE_MISMATCH',
+        commandId: ack.commandId,
+      });
+      return { accepted: false, reason: 'DEVICE_MISMATCH' };
+    }
+    if (cmd.desiredVersion !== ack.desiredVersion) {
+      await this.writeSystemEvent('WARNING', 'COMMAND', 'INVALID_ACK_REJECTED', 'event.invalid_ack', {
+        reason: 'VERSION_MISMATCH',
+        commandId: ack.commandId,
+      });
+      return { accepted: false, reason: 'VERSION_MISMATCH' };
+    }
+    if (cmd.status === 'SUCCESS') {
+      await this.writeSystemEvent(
+        'INFO',
+        'COMMAND',
+        'DUPLICATE_ACK_IGNORED',
+        'event.duplicate_ack_ignored',
+        { commandId: ack.commandId }
+      );
+      return { accepted: false, reason: 'DUPLICATE_ACK' };
+    }
+
+    const devRef = db.ref(`${base}/devices/${ack.deviceId}`);
+    const devSnap = await devRef.get();
+    const devVal = devSnap.val() as { reportedState?: { ackVersion?: number } } | null;
+    const currentAckVersion = Number(devVal?.reportedState?.ackVersion ?? 0);
+    if (ack.desiredVersion < currentAckVersion) {
+      await this.writeSystemEvent('WARNING', 'COMMAND', 'OUT_OF_ORDER_ACK', 'event.out_of_order_ack', {
+        commandId: ack.commandId,
+        desiredVersion: ack.desiredVersion,
+        currentAckVersion,
+      });
+      return { accepted: false, reason: 'OUT_OF_ORDER_ACK' };
+    }
+
+    const now = Date.now();
+    await devRef.update({
+      reportedState: {
+        power: ack.power,
+        ackCommandId: ack.commandId,
+        ackVersion: ack.desiredVersion,
+        feedbackMode: 'OPEN_LOOP',
+        reportedAt: now,
+      },
+      pendingCommandId: null,
+      lastSeen: now,
+      updatedAt: now,
+    });
+    if (cmd.status === 'PENDING' || cmd.status === 'SENT') {
+      await db.ref(`${base}/commands/${ack.commandId}`).update({
+        status: ack.status,
+        ackedAt: now,
+        resultState: { power: ack.power },
+        updatedAt: now,
+      });
+    }
+    return { accepted: true };
+  }
+
+  /** Publishes a validated simulated sensor telemetry reading to local RTDB Emulator (M04). */
+  async publishSensorTelemetry(input: {
+    tempC: number;
+    humidityPct: number;
+    motion: 'MOTION' | 'CLEAR';
+    quality?: 'VALID' | 'INVALID';
+  }): Promise<void> {
+    const now = Date.now();
+    const base = `homes/${this.homeId}`;
+    const q = input.quality ?? 'VALID';
+    await this.db()
+      .ref(`${base}/sensors/sensor-temp-01`)
+      .update({
+        reading:
+          q === 'VALID'
+            ? { value: input.tempC, quality: 'VALID', measuredAt: now }
+            : { quality: 'INVALID', measuredAt: now },
+        lastSeen: now,
+        updatedAt: now,
+      });
+    await this.db()
+      .ref(`${base}/sensors/sensor-hum-01`)
+      .update({
+        reading:
+          q === 'VALID'
+            ? { value: input.humidityPct, quality: 'VALID', measuredAt: now }
+            : { quality: 'INVALID', measuredAt: now },
+        lastSeen: now,
+        updatedAt: now,
+      });
+    await this.db()
+      .ref(`${base}/sensors/sensor-pir-01`)
+      .update({
+        reading: { state: input.motion, quality: q, measuredAt: now },
+        lastSeen: now,
+        updatedAt: now,
+      });
+  }
+
   private async handleFaceRequest(req: {
     requestId: string;
     type: 'ENROLL' | 'SET_ACTIVE' | 'DELETE';

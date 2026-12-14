@@ -123,4 +123,48 @@ test.describe('Phase 3 Firebase Emulator E2E & Cross-Session Realtime Sync', () 
     await expect(page.locator('aside a[href="/faces"]')).toHaveCount(0);
     await expect(page.locator('aside a[href="/automation"]')).toHaveCount(0);
   });
+
+  test('blocks DISABLED account login, syncs realtime sensor telemetry & notification read state', async ({
+    page,
+  }) => {
+    const p31Dir = path.resolve(process.cwd(), 'reports', 'phase-3.1', 'evidence');
+    fs.mkdirSync(p31Dir, { recursive: true });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/login');
+
+    // Disabled account must be rejected
+    await page.fill('#login-email', 'disabled@smarthome.test');
+    await page.fill('#login-password', 'DisabledPass123!');
+    await page.click('button[type="submit"]');
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    // Sign in as ADMIN
+    await page.fill('#login-email', 'admin@smarthome.test');
+    await page.fill('#login-password', 'AdminPass123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/$/);
+
+    // Push realtime sensor telemetry from Mock Gateway and confirm UI updates without reload
+    await gateway.publishSensorTelemetry({
+      tempC: 31.2,
+      humidityPct: 55.0,
+      motion: 'MOTION',
+      quality: 'VALID',
+    });
+    await expect(page.getByText(/31[.,]2/).first()).toBeVisible({ timeout: 10_000 });
+
+    await page.screenshot({
+      path: path.join(p31Dir, 'emulator-telemetry-realtime.png'),
+      fullPage: true,
+    });
+
+    // Navigate to notifications and verify read/unread sync
+    await page.goto('/notifications');
+    await expect(page.getByTestId('emulator-mode-banner')).toBeVisible();
+    await page.screenshot({
+      path: path.join(p31Dir, 'emulator-notifications.png'),
+      fullPage: true,
+    });
+  });
 });

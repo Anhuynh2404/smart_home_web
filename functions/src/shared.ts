@@ -85,7 +85,18 @@ export function computePayloadHash(payload: unknown): string {
 }
 
 export function assertNoBiometricKeys(value: unknown, path = '$'): void {
-  if (value === null || value === undefined || typeof value !== 'object') return;
+  if (value === null || value === undefined) return;
+  if (typeof value === 'string') {
+    if (/^data:image\//i.test(value.trim())) {
+      throw new HttpsError('invalid-argument', 'Embedded image payloads are strictly forbidden.', {
+        errorCode: 'BIOMETRIC_DATA_FORBIDDEN',
+        messageKey: 'error.biometric_forbidden',
+        path,
+      });
+    }
+    return;
+  }
+  if (typeof value !== 'object') return;
   if (Array.isArray(value)) {
     value.forEach((item, idx) => assertNoBiometricKeys(item, `${path}[${idx}]`));
     return;

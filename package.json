@@ -1,8 +1,8 @@
 {
   "name": "smart-home-web",
   "private": true,
-  "version": "0.4.0-dev",
-  "description": "Smart Home IoT Management Website — Phase 3 Firebase Backend Integration (V0.4-dev)",
+  "version": "0.4.1-dev",
+  "description": "Smart Home IoT Management Website — Phase 3.1 Final Backend Verification (V0.4.1-dev)",
   "type": "module",
   "scripts": {
     "dev": "vite",

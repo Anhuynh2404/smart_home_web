@@ -336,6 +336,26 @@ export class FirebaseDataProvider implements DataProvider, AuthController {
       this.rtdbUnsubs.push(unsub);
     };
 
+    add(`homes/${homeId}/members/${uid}`, (val) => {
+      const m = val as MemberRecord | null;
+      if (!m || m.status !== 'ACTIVE') {
+        this.detachRtdbListeners();
+        this.resetSnapshots();
+        this.authState = {
+          ...this.authState,
+          status: 'error',
+          errorCode: 'MEMBER_REVOKED',
+          errorMessage: 'Home membership has been revoked or deactivated.',
+        };
+        this.emitAuth();
+        return;
+      }
+      if (m.role !== this.snapshot.member.role) {
+        this.snapshot = { ...this.snapshot, member: m, nowMs: Date.now() };
+        this.emitData();
+      }
+    });
+
     add(`homes/${homeId}/profile`, (val) => {
       if (val) {
         this.snapshot = { ...this.snapshot, home: val as HomeProfile, nowMs: Date.now() };

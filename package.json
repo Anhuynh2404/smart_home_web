@@ -1,8 +1,8 @@
 {
   "name": "smart-home-web",
   "private": true,
-  "version": "0.2.0-dev",
-  "description": "Smart Home IoT Management Website — Phase 1 UI Design System & Project Foundation (V0.2-dev)",
+  "version": "0.3.0-dev",
+  "description": "Smart Home IoT Management Website — Phase 2 Website Development with Mock Data (V0.3-dev)",
   "type": "module",
   "scripts": {
     "dev": "vite",

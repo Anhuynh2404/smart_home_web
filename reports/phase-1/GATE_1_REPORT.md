@@ -34,6 +34,5 @@
 | `G1-AC-024` | No unauthorized Firebase deploy, hardware, biometric, Android | **PASS** | Verified by inspection (zero Firebase/MQTT/hardware/Android code) |
 
 ## Final Gate 1 Decision
-- **Technical Gate 1 Status:** **`BLOCKED` (21/24 PASS; `G1-AC-008`, `G1-AC-020`, `G1-AC-021` incomplete because Playwright E2E retest was skipped at user request)**
-- **User Approval Status:** **`PENDING APPROVAL`**
-- **Action to turn Technical Gate 1 to `PASS`:** Re-run `npm run test:e2e` (using `vite preview --outDir dist-demo` for instant serving) to complete all 4 E2E tests and capture the remaining 2 screenshots (`04`, `07`), or user may explicitly waive E2E re-run for Phase 1.
+- **Technical Gate 1 Status:** **`BLOCKED / INCOMPLETE`** *(preserved as original technical result — 21/24 PASS; `G1-AC-008`, `G1-AC-020`, `G1-AC-021` remain unverified)*
+- **Phase Transition Status:** **`AUTHORIZED WITH WAIVER`** *(2026-12-14, `WEB-PROMPT-02-001` — limited Phase 1 verification waiver authorizes Phase 2 mock-based Website development only; carried-forward debt `DEF-P1-004`, `DEF-P1-005`, 2 missing screenshots, and `npm audit` review must be resolved before Phase 3).*

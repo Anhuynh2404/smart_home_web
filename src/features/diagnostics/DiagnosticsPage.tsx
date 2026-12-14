@@ -17,7 +17,7 @@ import { formatDateTime } from '@/shared/utilities/format';
 
 export function DiagnosticsPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simState } = useAppContext();
+  const { mockRole, locale, appData } = useAppContext();
 
   if (!hasCapability(mockRole, 'VIEW_DIAGNOSTICS')) {
     return (
@@ -40,7 +40,8 @@ export function DiagnosticsPage() {
     );
   }
 
-  const { diagnostics } = simState;
+  if (!appData) return null;
+  const { diagnostics } = appData;
   const esp = diagnostics.nodes['node-esp32c3-01'];
 
   return (

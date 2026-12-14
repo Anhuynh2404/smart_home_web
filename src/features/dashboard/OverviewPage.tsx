@@ -35,7 +35,8 @@ export function OverviewPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { providers, mockRole, locale, simulation, simState } = useAppContext();
+  const { providers, dataProvider, demoController, appData, faceData, mockRole, locale } =
+    useAppContext();
 
   if (searchParams.get('statePreview') === 'all') {
     return (
@@ -45,13 +46,13 @@ export function OverviewPage() {
         <div className="grid gap-4 md:grid-cols-3">
           <LoadingState />
           <EmptyState />
-          <ErrorState onRetry={() => simulation.reset()} />
+          <ErrorState onRetry={() => demoController?.reset()} />
         </div>
       </div>
     );
   }
 
-  if (!providers.dataProvider) {
+  if (!dataProvider || !appData || !faceData) {
     return (
       <ErrorState
         title={t('states.providerUnavailableTitle')}
@@ -60,17 +61,9 @@ export function OverviewPage() {
     );
   }
 
-  const {
-    home,
-    devices,
-    sensors,
-    commands,
-    diagnostics,
-    telemetrySeries,
-    accessEvents,
-    notifications,
-    nowMs,
-  } = simState;
+  const { home, devices, sensors, commands, diagnostics, telemetrySeries, notifications, nowMs } =
+    appData;
+  const { accessEvents } = faceData;
 
   const canControl = hasCapability(mockRole, 'CONTROL_DEVICES');
   const espNode = diagnostics.nodes['node-esp32c3-01'];
@@ -85,16 +78,16 @@ export function OverviewPage() {
     diagnostics.gateway.status !== 'ONLINE' || !diagnostics.gateway.mqttBrokerUp;
 
   const handleRequestPower = (deviceId: string, power: PowerState) => {
-    try {
-      simulation.sendDeviceCommand({
+    void dataProvider
+      .sendDeviceCommand({
         deviceId,
         power,
         clientRequestId: `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
         actorRole: mockRole,
+      })
+      .catch(() => {
+        // Handled via audit/status state
       });
-    } catch {
-      // Handled via audit/status state
-    }
   };
 
   const recentPoints = telemetrySeries.slice(-12).map((pt) => ({

@@ -23,11 +23,15 @@ import { formatDateTime } from '@/shared/utilities/format';
 export function DeviceDetailPage() {
   const { deviceId } = useParams();
   const { t } = useTranslation();
-  const { mockRole, locale, simulation, simState } = useAppContext();
+  const { mockRole, locale, dataProvider, demoController, appData } = useAppContext();
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  const device = simState.devices.find((d) => d.deviceId === deviceId);
-  const history = simState.commands.filter((c) => c.deviceId === deviceId);
+  if (!dataProvider || !appData) {
+    return <ErrorState title={t('states.providerUnavailableTitle')} />;
+  }
+
+  const device = appData.devices.find((d) => d.deviceId === deviceId);
+  const history = appData.commands.filter((c) => c.deviceId === deviceId);
   const canControl = hasCapability(mockRole, 'CONTROL_DEVICES');
 
   if (!device) {
@@ -41,17 +45,31 @@ export function DeviceDetailPage() {
 
   const triggerCommand = (power: PowerState, overrideScenario?: SimulationScenario) => {
     setErrorMsg(null);
-    try {
-      simulation.sendDeviceCommand({
+    const reqId = `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`;
+    if (overrideScenario && demoController) {
+      try {
+        demoController.sendScenarioCommand({
+          deviceId: device.deviceId,
+          power,
+          clientRequestId: reqId,
+          actorRole: mockRole,
+          overrideScenario,
+        });
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'COMMAND_FAILED');
+      }
+      return;
+    }
+    void dataProvider
+      .sendDeviceCommand({
         deviceId: device.deviceId,
         power,
-        clientRequestId: `00000000-0000-4000-8000-${String(Date.now()).slice(-12)}`,
+        clientRequestId: reqId,
         actorRole: mockRole,
-        overrideScenario,
+      })
+      .catch((err: unknown) => {
+        setErrorMsg(err instanceof Error ? err.message : 'COMMAND_FAILED');
       });
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'COMMAND_FAILED');
-    }
   };
 
   return (

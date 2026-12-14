@@ -16,7 +16,7 @@ type LogTab = 'events' | 'commands' | 'audit';
 
 export function LogsPage() {
   const { t } = useTranslation();
-  const { mockRole, locale, simState } = useAppContext();
+  const { mockRole, locale, appData } = useAppContext();
   const [tab, setTab] = React.useState<LogTab>('events');
   const [search, setSearch] = React.useState('');
 
@@ -42,21 +42,21 @@ export function LogsPage() {
   }
 
   const q = search.trim().toLowerCase();
-  const events = simState.systemEvents.filter(
+  const events = (appData?.systemEvents ?? []).filter(
     (e) =>
       !q ||
       e.code.toLowerCase().includes(q) ||
       e.source.toLowerCase().includes(q) ||
       e.category.toLowerCase().includes(q)
   );
-  const commands = simState.commands.filter(
+  const commands = (appData?.commands ?? []).filter(
     (c) =>
       !q ||
       c.commandId.toLowerCase().includes(q) ||
       c.deviceId.toLowerCase().includes(q) ||
       c.status.toLowerCase().includes(q)
   );
-  const audits = simState.auditLogs.filter(
+  const audits = (appData?.auditLogs ?? []).filter(
     (a) =>
       !q ||
       a.action.toLowerCase().includes(q) ||

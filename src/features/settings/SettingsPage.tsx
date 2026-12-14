@@ -16,8 +16,9 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const { theme, setTheme, locale, setLocale, providers, simulation, simState } = useAppContext();
-  const [displayName, setDisplayName] = React.useState(simState.user.displayName);
+  const { theme, setTheme, locale, setLocale, providers, dataProvider, demoController, appData } =
+    useAppContext();
+  const [displayName, setDisplayName] = React.useState(appData?.user.displayName ?? '');
   const [savedNotice, setSavedNotice] = React.useState(false);
   const [confirmReset, setConfirmReset] = React.useState(false);
 
@@ -88,7 +89,7 @@ export function SettingsPage() {
             <Button
               size="sm"
               onClick={() => {
-                simulation.updateUserProfile(displayName);
+                void dataProvider?.updateUserProfile(displayName);
                 setSavedNotice(true);
               }}
             >
@@ -98,33 +99,35 @@ export function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">{t('settings.simulationControls')}</CardTitle>
-            <CardDescription>{t('settings.simulationDesc')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 text-xs">
-            <div className="space-y-1">
-              <label htmlFor="sim-latency" className="block font-medium">
-                Simulated Ack Latency: {simState.simulatedLatencyMs} ms
-              </label>
-              <input
-                id="sim-latency"
-                type="range"
-                min={100}
-                max={1500}
-                step={50}
-                value={simState.simulatedLatencyMs}
-                onChange={(e) => simulation.setSimulatedLatency(Number(e.target.value))}
-                className="w-full"
-              />
-            </div>
-            <Button size="sm" variant="destructive" onClick={() => setConfirmReset(true)}>
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('demo.reset')}
-            </Button>
-          </CardContent>
-        </Card>
+        {demoController && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">{t('settings.simulationControls')}</CardTitle>
+              <CardDescription>{t('settings.simulationDesc')}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-xs">
+              <div className="space-y-1">
+                <label htmlFor="sim-latency" className="block font-medium">
+                  Simulated Ack Latency: {demoController.getSimulatedLatencyMs()} ms
+                </label>
+                <input
+                  id="sim-latency"
+                  type="range"
+                  min={100}
+                  max={1500}
+                  step={50}
+                  value={demoController.getSimulatedLatencyMs()}
+                  onChange={(e) => demoController.setSimulatedLatency(Number(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+              <Button size="sm" variant="destructive" onClick={() => setConfirmReset(true)}>
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('demo.reset')}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
@@ -135,8 +138,8 @@ export function SettingsPage() {
               <strong>Project:</strong> Smart Home IoT Management Website
             </p>
             <p>
-              <strong>Version:</strong> <span className="font-mono">V0.3-dev</span> (Phase 2 — Mock
-              Data)
+              <strong>Version:</strong> <span className="font-mono">V0.3.1-dev</span> (Phase 2.1 —
+              Final Verification)
             </p>
             <p>
               <strong>Data Provider:</strong> <span className="font-mono">{providers.mode}</span>
@@ -154,7 +157,7 @@ export function SettingsPage() {
         title={t('settings.resetConfirmTitle')}
         description={t('settings.resetConfirmDesc')}
         destructive
-        onConfirm={() => simulation.reset()}
+        onConfirm={() => demoController?.reset()}
       />
     </div>
   );

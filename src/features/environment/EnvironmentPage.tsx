@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -131,21 +131,27 @@ export function EnvironmentPage() {
           <CardContent className="grid grid-cols-3 gap-2 text-center">
             {tempStats ? (
               <>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Min</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Min
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(tempStats.min, locale, { maximumFractionDigits: 1 })}°C
                   </p>
                 </div>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Avg</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Avg
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(tempStats.avg, locale, { maximumFractionDigits: 1 })}°C
                   </p>
                 </div>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Max</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Max
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(tempStats.max, locale, { maximumFractionDigits: 1 })}°C
                   </p>
                 </div>
@@ -168,21 +174,27 @@ export function EnvironmentPage() {
           <CardContent className="grid grid-cols-3 gap-2 text-center">
             {humStats ? (
               <>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Min</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Min
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(humStats.min, locale, { maximumFractionDigits: 1 })}%
                   </p>
                 </div>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Avg</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Avg
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(humStats.avg, locale, { maximumFractionDigits: 1 })}%
                   </p>
                 </div>
-                <div className="rounded-md bg-muted p-2">
-                  <p className="text-xs text-muted-foreground">Max</p>
-                  <p className="text-lg font-semibold tabular-nums">
+                <div className="rounded-xl bg-[#F8F9FA] p-3 dark:bg-[#18272D]">
+                  <p className="text-xs font-medium text-gray-500 dark:text-muted-foreground">
+                    Max
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold text-gray-900 tabular-nums dark:text-foreground">
                     {formatNumber(humStats.max, locale, { maximumFractionDigits: 1 })}%
                   </p>
                 </div>
@@ -196,38 +208,63 @@ export function EnvironmentPage() {
         </Card>
       </div>
 
-      {/* Separate Temperature & Humidity Charts (connectNulls=false, isAnimationActive=false) */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* Separate Temperature & Humidity Smooth Area Charts (connectNulls=false, isAnimationActive=false) */}
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{t('dashboard.temperature')} (°C)</CardTitle>
             <CardDescription>{t('environment.missingGapNote')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-60 w-full">
+            <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                  <XAxis dataKey="label" stroke="var(--fg-secondary)" fontSize={12} />
-                  <YAxis stroke="var(--fg-secondary)" fontSize={12} unit="°C" />
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="envTempArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#1A4D43" stopOpacity={0.26} />
+                      <stop offset="95%" stopColor="#1A4D43" stopOpacity={0.01} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border-default)"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="label"
+                    stroke="var(--fg-muted)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="var(--fg-muted)"
+                    fontSize={11}
+                    unit="°C"
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: 'var(--bg-elevated)',
-                      borderColor: 'var(--border-default)',
-                      borderRadius: '8px',
+                      border: 'none',
+                      borderRadius: '12px',
+                      boxShadow: 'var(--shadow-floating)',
+                      fontSize: '12px',
                     }}
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="temperatureC"
                     name={`${t('dashboard.temperature')} (°C)`}
-                    stroke="#0D9488"
-                    strokeWidth={2}
-                    dot={{ r: 2 }}
+                    stroke="#1A4D43"
+                    strokeWidth={2.5}
+                    fill="url(#envTempArea)"
+                    activeDot={{ r: 5, fill: '#FFFFFF', stroke: '#1A4D43', strokeWidth: 2.5 }}
                     connectNulls={false}
                     isAnimationActive={false}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
@@ -239,30 +276,55 @@ export function EnvironmentPage() {
             <CardDescription>{t('environment.missingGapNote')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-60 w-full">
+            <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
-                  <XAxis dataKey="label" stroke="var(--fg-secondary)" fontSize={12} />
-                  <YAxis stroke="var(--fg-secondary)" fontSize={12} unit="%" />
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="envHumArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#587A75" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#587A75" stopOpacity={0.01} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border-default)"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="label"
+                    stroke="var(--fg-muted)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="var(--fg-muted)"
+                    fontSize={11}
+                    unit="%"
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: 'var(--bg-elevated)',
-                      borderColor: 'var(--border-default)',
-                      borderRadius: '8px',
+                      border: 'none',
+                      borderRadius: '12px',
+                      boxShadow: 'var(--shadow-floating)',
+                      fontSize: '12px',
                     }}
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="humidityPct"
                     name={`${t('dashboard.humidity')} (%)`}
-                    stroke="#2563EB"
-                    strokeWidth={2}
-                    dot={{ r: 2 }}
+                    stroke="#587A75"
+                    strokeWidth={2.5}
+                    fill="url(#envHumArea)"
+                    activeDot={{ r: 5, fill: '#FFFFFF', stroke: '#587A75', strokeWidth: 2.5 }}
                     connectNulls={false}
                     isAnimationActive={false}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </CardContent>

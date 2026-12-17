@@ -19,3 +19,21 @@ playwright-report/
 test-results/
 coverage/
 *.log
+
+# Python / Cloud Bridge / Simulator (Phase 4+)
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Local SQLite gateway state
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local Mosquitto secrets & generated runtime files (ADR-007, SEC-005)
+deploy/mosquitto/passwd
+deploy/mosquitto/*.passwd
+deploy/mosquitto/local/

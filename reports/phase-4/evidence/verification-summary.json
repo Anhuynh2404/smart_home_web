@@ -1,0 +1,18 @@
+{
+  "scope": "local-emulator; real loopback broker and simulated node; hardware BLOCKED",
+  "python_27": "PASS",
+  "rules_9": "PASS",
+  "integration_9": "PASS",
+  "baseline_vitest_49": "PASS",
+  "playwright_demo_9": "PASS",
+  "playwright_emulator_3": "FAIL",
+  "broker_smoke": "PASS",
+  "simulator_mqtt_smoke": "PASS",
+  "api_roundtrip_passed": 4,
+  "api_gate": "PASS",
+  "browser_gate": "PASS",
+  "browser_passed": 100,
+  "browser_attempted": 100,
+  "browser_p95_ms": 1543,
+  "gate": "PENDING APPROVAL"
+}

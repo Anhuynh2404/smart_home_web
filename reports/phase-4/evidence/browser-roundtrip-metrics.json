@@ -1,0 +1,611 @@
+{
+  "scope": "Browser UI to confirmed state and enabled next action; Windows Local Emulator + real Mosquitto + simulated ESP32 only",
+  "samples": 100,
+  "passed": 100,
+  "p50_ms": 484,
+  "p95_ms": 1543,
+  "max_ms": 2504,
+  "fatal": null,
+  "results": [
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 628,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 499,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 538,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 562,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 625,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 464,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 519,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 565,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 565,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 550,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 547,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 683,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 472,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 534,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 599,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 603,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 465,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 581,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 587,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 605,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 484,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 637,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 607,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 495,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 611,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 463,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 609,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 594,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 510,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 536,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 592,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 564,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 710,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 744,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 737,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 718,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 599,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 513,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 681,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 434,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 883,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 528,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 546,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 1249,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 1711,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 1050,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 1027,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 1680,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "ON",
+      "ms": 1543,
+      "pass": true
+    },
+    {
+      "id": "lamp-01",
+      "power": "OFF",
+      "ms": 1056,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 1566,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 2504,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 1039,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 1536,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 571,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 477,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 384,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 217,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 275,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 360,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 483,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 246,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 231,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 273,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 336,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 224,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 276,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 249,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 1985,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 250,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 203,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 355,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 231,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 214,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 313,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 315,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 311,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 179,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 286,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 294,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 311,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 434,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 308,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 306,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 204,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 307,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 203,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 462,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 286,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 239,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 296,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 316,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 253,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 266,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 291,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 207,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 356,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 175,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "ON",
+      "ms": 293,
+      "pass": true
+    },
+    {
+      "id": "fan-01",
+      "power": "OFF",
+      "ms": 337,
+      "pass": true
+    }
+  ]
+}

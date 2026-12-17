@@ -1,0 +1,33 @@
+{
+  "scope": "Callable/API to RTDB with real Mosquitto and simulated ESP32; not browser p95",
+  "samples": [
+    {
+      "device": "lamp-01",
+      "power": "ON",
+      "commandStatus": "SUCCESS",
+      "ms": 6068,
+      "matchingDeviceAck": true
+    },
+    {
+      "device": "lamp-01",
+      "power": "OFF",
+      "commandStatus": "SUCCESS",
+      "ms": 238,
+      "matchingDeviceAck": true
+    },
+    {
+      "device": "fan-01",
+      "power": "ON",
+      "commandStatus": "SUCCESS",
+      "ms": 383,
+      "matchingDeviceAck": true
+    },
+    {
+      "device": "fan-01",
+      "power": "OFF",
+      "commandStatus": "SUCCESS",
+      "ms": 438,
+      "matchingDeviceAck": true
+    }
+  ]
+}

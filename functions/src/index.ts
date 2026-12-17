@@ -1,4 +1,5 @@
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import * as crypto from 'node:crypto';
+import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
 import {
   assertAllowedKeys,
   assertNoBiometricKeys,
@@ -1063,4 +1064,384 @@ export const updateHomeSettings = onCall({ region: REGION }, async (request) => 
   });
 
   return { ok: true, data: nextProfile };
+});
+
+// ---------------------------------------------------------------------------
+// Phase 4 (ADR-010 / SEC-009): Least-Privilege Gateway Provisioning & Refresh
+// OP-GW-003: createGatewayProvisioningCode (ADMIN callable)
+// OP-GW-001: exchangeGatewayProvisioningCode (HTTPS POST)
+// OP-GW-002: refreshGatewayToken (HTTPS POST)
+// revokeGatewayCredential (ADMIN callable)
+// ---------------------------------------------------------------------------
+
+const GATEWAY_ID_RE = /^[a-z0-9-]{3,40}$/;
+const HOME_ID_RE = /^[a-z0-9-]{3,40}$/;
+const PROVISIONING_CODE_TTL_MS = 15 * 60 * 1000;
+
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+function timingSafeHexEquals(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function assertEmulatorRuntime(): void {
+  const projectId = process.env.GCLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID;
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || '';
+  const dbHost = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '';
+  const isLoopback = (host: string) =>
+    /^(?:127\.0\.0\.1|localhost):[1-9]\d{0,4}$/.test(host);
+  if (
+    process.env.FUNCTIONS_EMULATOR !== 'true' ||
+    projectId !== 'demo-smart-home-iot' ||
+    !isLoopback(authHost) ||
+    !isLoopback(dbHost)
+  ) {
+    throw new HttpsError(
+      'failed-precondition',
+      'Gateway provisioning endpoint is restricted to local emulator runtime in Phase 4.',
+      { errorCode: 'EMULATOR_ONLY', messageKey: 'error.emulator_only' }
+    );
+  }
+}
+
+export const createGatewayProvisioningCode = onCall({ region: REGION }, async (request) => {
+  assertEmulatorRuntime();
+  const payload = assertPlainObject(request.data, 'createGatewayProvisioningCode');
+  assertNoBiometricKeys(payload);
+  assertAllowedKeys(payload, ['gatewayId']);
+
+  const ctx = await requireAuthAndRole(
+    request.auth,
+    ['ADMIN'],
+    'GATEWAY_PROVISIONING_CODE_CREATED'
+  );
+
+  const gatewayId = typeof payload.gatewayId === 'string' ? payload.gatewayId.trim() : '';
+  if (!GATEWAY_ID_RE.test(gatewayId)) {
+    throw new HttpsError('invalid-argument', 'gatewayId must match ^[a-z0-9-]{3,40}$.', {
+      errorCode: 'INVALID_ARGUMENT',
+      messageKey: 'error.invalid_argument',
+    });
+  }
+
+  const now = Date.now();
+  const expiresAt = now + PROVISIONING_CODE_TTL_MS;
+  const rawCode = crypto.randomBytes(24).toString('base64url');
+  const codeHash = sha256Hex(rawCode);
+
+  await getDb().ref(`homes/${ctx.homeId}/gatewayProvisioningCodes/${codeHash}`).set({
+    codeHash,
+    homeId: ctx.homeId,
+    gatewayId,
+    createdBy: ctx.uid,
+    createdAt: now,
+    expiresAt,
+    used: false,
+    schemaVersion: 1,
+  });
+
+  await writeAuditLog(ctx.homeId, {
+    actorUid: ctx.uid,
+    actorRole: ctx.role,
+    action: 'GATEWAY_PROVISIONING_CODE_CREATED',
+    targetType: 'gateway',
+    targetId: gatewayId,
+    outcome: 'SUCCESS',
+    details: { expiresAt },
+  });
+
+  return {
+    ok: true,
+    data: {
+      homeId: ctx.homeId,
+      gatewayId,
+      provisioningCode: rawCode,
+      expiresAt,
+    },
+  };
+});
+
+export const exchangeGatewayProvisioningCode = onRequest({ region: REGION }, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ ok: false, errorCode: 'METHOD_NOT_ALLOWED' });
+    return;
+  }
+
+  try {
+    assertEmulatorRuntime();
+    const body = assertPlainObject(req.body, 'exchangeGatewayProvisioningCode');
+    assertNoBiometricKeys(body);
+    assertAllowedKeys(body, ['homeId', 'gatewayId', 'provisioningCode']);
+
+    const homeId = typeof body.homeId === 'string' ? body.homeId.trim() : '';
+    const gatewayId = typeof body.gatewayId === 'string' ? body.gatewayId.trim() : '';
+    const provisioningCode =
+      typeof body.provisioningCode === 'string' ? body.provisioningCode.trim() : '';
+
+    if (!HOME_ID_RE.test(homeId) || !GATEWAY_ID_RE.test(gatewayId) || provisioningCode.length < 16) {
+      res.status(400).json({ ok: false, errorCode: 'INVALID_ARGUMENT' });
+      return;
+    }
+
+    const db = getDb();
+    const codeHash = sha256Hex(provisioningCode);
+    const codeRef = db.ref(`homes/${homeId}/gatewayProvisioningCodes/${codeHash}`);
+    const now = Date.now();
+
+    let rejectReason: string | null = null;
+    const tx = await codeRef.transaction((current) => {
+      if (current === null) return current;
+      if (current.used === true) {
+        rejectReason = 'CODE_ALREADY_USED';
+        return;
+      }
+      if (typeof current.expiresAt !== 'number' || now > current.expiresAt) {
+        rejectReason = 'CODE_EXPIRED';
+        return;
+      }
+      if (current.gatewayId !== gatewayId || current.homeId !== homeId) {
+        rejectReason = 'GATEWAY_MISMATCH';
+        return;
+      }
+      return { ...current, used: true, usedAt: now };
+    });
+
+    if (!tx.committed || !tx.snapshot.exists() || rejectReason) {
+      res.status(403).json({
+        ok: false,
+        errorCode: rejectReason || 'INVALID_PROVISIONING_CODE',
+      });
+      return;
+    }
+
+    const refreshSecret = crypto.randomBytes(32).toString('base64url');
+    const refreshSecretHash = sha256Hex(refreshSecret);
+
+    const regRef = db.ref(`homes/${homeId}/gatewayRegistry/${gatewayId}`);
+    let tokenVersion = 1;
+    const regTx = await regRef.transaction((current) => {
+      const prevVersion = Number(current?.tokenVersion ?? 0);
+      tokenVersion = prevVersion + 1;
+      return {
+        gatewayId,
+        homeId,
+        status: 'ACTIVE',
+        tokenVersion,
+        refreshSecretHash,
+        createdAt: current?.createdAt ?? now,
+        updatedAt: now,
+        schemaVersion: 1,
+      };
+    });
+
+    if (!regTx.committed) {
+      res.status(409).json({ ok: false, errorCode: 'TX_ABORTED' });
+      return;
+    }
+
+    const authAdmin = getAuthAdmin();
+    try {
+      await authAdmin.updateUser(gatewayId, { disabled: false });
+    } catch {
+      await authAdmin.createUser({
+        uid: gatewayId,
+        displayName: `Gateway ${gatewayId}`,
+        disabled: false,
+      });
+    }
+
+    const customToken = await authAdmin.createCustomToken(gatewayId, {
+      isGateway: true,
+      homeId,
+      gatewayId,
+      tokenVersion,
+    });
+
+    await writeAuditLog(homeId, {
+      actorUid: `gateway:${gatewayId}`,
+      actorRole: 'GATEWAY',
+      action: 'GATEWAY_CREDENTIALS_ISSUED',
+      targetType: 'gateway',
+      targetId: gatewayId,
+      outcome: 'SUCCESS',
+      details: { tokenVersion },
+    });
+
+    res.status(200).json({
+      ok: true,
+      data: {
+        homeId,
+        gatewayId,
+        customToken,
+        refreshSecret,
+        tokenVersion,
+        expiresInSec: 3600,
+      },
+    });
+  } catch (err) {
+    if (err instanceof HttpsError) {
+      res.status(400).json({ ok: false, errorCode: 'INVALID_ARGUMENT' });
+      return;
+    }
+    res.status(500).json({ ok: false, errorCode: 'INTERNAL' });
+  }
+});
+
+export const refreshGatewayToken = onRequest({ region: REGION }, async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ ok: false, errorCode: 'METHOD_NOT_ALLOWED' });
+    return;
+  }
+
+  try {
+    assertEmulatorRuntime();
+    const body = assertPlainObject(req.body, 'refreshGatewayToken');
+    assertNoBiometricKeys(body);
+    assertAllowedKeys(body, ['homeId', 'gatewayId', 'refreshSecret']);
+
+    const homeId = typeof body.homeId === 'string' ? body.homeId.trim() : '';
+    const gatewayId = typeof body.gatewayId === 'string' ? body.gatewayId.trim() : '';
+    const refreshSecret = typeof body.refreshSecret === 'string' ? body.refreshSecret.trim() : '';
+
+    if (!HOME_ID_RE.test(homeId) || !GATEWAY_ID_RE.test(gatewayId) || refreshSecret.length < 16) {
+      res.status(400).json({ ok: false, errorCode: 'INVALID_ARGUMENT' });
+      return;
+    }
+
+    const db = getDb();
+    const regRef = db.ref(`homes/${homeId}/gatewayRegistry/${gatewayId}`);
+    const snap = await regRef.get();
+    if (!snap.exists()) {
+      res.status(403).json({ ok: false, errorCode: 'GATEWAY_NOT_REGISTERED' });
+      return;
+    }
+
+    const current = snap.val() as {
+      status?: string;
+      refreshSecretHash?: string;
+      tokenVersion?: number;
+    };
+    const providedHash = sha256Hex(refreshSecret);
+    if (
+      current.status !== 'ACTIVE' ||
+      !current.refreshSecretHash ||
+      !timingSafeHexEquals(providedHash, current.refreshSecretHash)
+    ) {
+      await writeAuditLog(homeId, {
+        actorUid: `gateway:${gatewayId}`,
+        actorRole: 'GATEWAY',
+        action: 'GATEWAY_CREDENTIALS_REFRESHED',
+        targetType: 'gateway',
+        targetId: gatewayId,
+        outcome: 'DENIED',
+      });
+      res.status(403).json({ ok: false, errorCode: 'GATEWAY_CREDENTIAL_REVOKED_OR_INVALID' });
+      return;
+    }
+
+    const now = Date.now();
+    const nextRefreshSecret = crypto.randomBytes(32).toString('base64url');
+    const nextRefreshSecretHash = sha256Hex(nextRefreshSecret);
+    const nextTokenVersion = Number(current.tokenVersion ?? 0) + 1;
+
+    await regRef.update({
+      tokenVersion: nextTokenVersion,
+      refreshSecretHash: nextRefreshSecretHash,
+      updatedAt: now,
+    });
+
+    const customToken = await getAuthAdmin().createCustomToken(gatewayId, {
+      isGateway: true,
+      homeId,
+      gatewayId,
+      tokenVersion: nextTokenVersion,
+    });
+
+    await writeAuditLog(homeId, {
+      actorUid: `gateway:${gatewayId}`,
+      actorRole: 'GATEWAY',
+      action: 'GATEWAY_CREDENTIALS_REFRESHED',
+      targetType: 'gateway',
+      targetId: gatewayId,
+      outcome: 'SUCCESS',
+      details: { tokenVersion: nextTokenVersion },
+    });
+
+    res.status(200).json({
+      ok: true,
+      data: {
+        homeId,
+        gatewayId,
+        customToken,
+        refreshSecret: nextRefreshSecret,
+        tokenVersion: nextTokenVersion,
+        expiresInSec: 3600,
+      },
+    });
+  } catch (err) {
+    if (err instanceof HttpsError) {
+      res.status(400).json({ ok: false, errorCode: 'INVALID_ARGUMENT' });
+      return;
+    }
+    res.status(500).json({ ok: false, errorCode: 'INTERNAL' });
+  }
+});
+
+export const revokeGatewayCredential = onCall({ region: REGION }, async (request) => {
+  assertEmulatorRuntime();
+  const payload = assertPlainObject(request.data, 'revokeGatewayCredential');
+  assertNoBiometricKeys(payload);
+  assertAllowedKeys(payload, ['gatewayId']);
+
+  const ctx = await requireAuthAndRole(request.auth, ['ADMIN'], 'GATEWAY_CREDENTIALS_REVOKED');
+  const gatewayId = typeof payload.gatewayId === 'string' ? payload.gatewayId.trim() : '';
+  if (!GATEWAY_ID_RE.test(gatewayId)) {
+    throw new HttpsError('invalid-argument', 'gatewayId must match ^[a-z0-9-]{3,40}$.', {
+      errorCode: 'INVALID_ARGUMENT',
+      messageKey: 'error.invalid_argument',
+    });
+  }
+
+  const db = getDb();
+  const regRef = db.ref(`homes/${ctx.homeId}/gatewayRegistry/${gatewayId}`);
+  const snap = await regRef.get();
+  if (!snap.exists()) {
+    throw new HttpsError('not-found', 'Gateway registration not found.', {
+      errorCode: 'NOT_FOUND',
+      messageKey: 'error.not_found',
+    });
+  }
+
+  const now = Date.now();
+  const prevVersion = Number((snap.val() as { tokenVersion?: number }).tokenVersion ?? 0);
+  await regRef.update({
+    status: 'REVOKED',
+    tokenVersion: prevVersion + 1,
+    refreshSecretHash: null,
+    revokedAt: now,
+    revokedBy: ctx.uid,
+    updatedAt: now,
+  });
+
+  const authAdmin = getAuthAdmin();
+  try {
+    await authAdmin.updateUser(gatewayId, { disabled: true });
+    await authAdmin.revokeRefreshTokens(gatewayId);
+  } catch {
+    // Ignore if user record absent in Auth Emulator
+  }
+
+  await writeAuditLog(ctx.homeId, {
+    actorUid: ctx.uid,
+    actorRole: ctx.role,
+    action: 'GATEWAY_CREDENTIALS_REVOKED',
+    targetType: 'gateway',
+    targetId: gatewayId,
+    outcome: 'SUCCESS',
+  });
+
+  return { ok: true, data: { gatewayId, status: 'REVOKED', revokedAt: now } };
 });

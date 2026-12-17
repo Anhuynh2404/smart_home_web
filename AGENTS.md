@@ -4,7 +4,7 @@ Read [docs/MASTER_SPEC.md](docs/MASTER_SPEC.md) first. The specification files i
 
 ## 1. Project & Scope
 
-- **Project:** Smart Home IoT – Smart Home Management Website (`V0.4-dev` in Phase 3; Phase 0 `V0.1.1-dev` Gate 0 CLOSED/PASS; Phase 1 `V0.2-dev` transitioned `AUTHORIZED WITH WAIVER`; Phase 2 / 2.2 `V0.3.3-dev` Gate 2 CLOSED/PASS on 2026-12-14).
+- **Project:** Smart Home IoT – Smart Home Management Website (`V0.5-dev` Gate 4 `AUTHORIZED WITH WAIVER` on 2026-12-17, Simulation-Only on Local Emulator + loopback Mosquitto, real hardware `BLOCKED`; Phase 3 `V0.4-dev` Gate 3 CLOSED/PASS on 2026-12-17; Phase 0 `V0.1.1-dev` Gate 0 CLOSED/PASS; Phase 1 `V0.2-dev` transitioned `AUTHORIZED WITH WAIVER`; Phase 2 / 2.2 `V0.3.3-dev` Gate 2 CLOSED/PASS on 2026-12-14).
 - **Current Scope:** **WEBSITE ONLY** (plus shared Firebase backend and IoT Gateway integration contracts designed to be reusable by a future Android app).
 - **Out of Scope Now:** Android/iOS native apps (`docs/ANDROID_SPEC.md` is preserved as `DEFERRED`). Do not generate mobile app source code.
 - **Communication:** Report and communicate with the user in **Vietnamese**; use standard **English** for source code, technical identifiers, architecture components, and engineering terminology.
@@ -36,7 +36,7 @@ On any conflict, the higher document governs:
 Follow the 10-phase roadmap in `docs/MASTER_SPEC.md` §12 (`PHASE 0` V0.1-dev → `PHASE 9` V1.0-release).
 
 1. Work **one phase at a time**.
-2. Per phase: plan → confirm acceptance criteria → implement **only approved scope** → run real verification/tests → record evidence in `reports/phase-N/` and defects in `reports/defects.md` → present Vietnamese report → **STOP and wait for explicit user approval**.
+2. Phase 4 simulation gate (`V0.5-dev`) is `AUTHORIZED WITH WAIVER` per 2026-12-17 approval (real hardware `G4-AC-011` remains `BLOCKED`; `PARTIAL` items tracked in `reports/phase-4/GATE_4_REPORT.md`). Do not begin real hardware bench execution or Phase 5 implementation until the user selects and approves the next-step plan. Per phase: plan → confirm acceptance criteria → implement **only approved scope** → run real verification/tests → record evidence in `reports/phase-N/` and defects in `reports/defects.md` → present Vietnamese report → **STOP and wait for explicit user approval**.
 3. Never mark a gate `PASS` before user approval; use `PENDING APPROVAL` when work is complete and awaiting sign-off.
 4. Security controls (authentication, backend authorization, schema validation, biometric privacy) are built **alongside** the features they protect, never deferred until Phase 6.
 

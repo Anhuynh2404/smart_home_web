@@ -31,7 +31,7 @@
         ".read": false,
         ".write": false,
         "profile": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false
         },
         "members": {
@@ -43,98 +43,116 @@
           }
         },
         "system": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
-          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
+          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+          ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
         },
         "sensors": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
-          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
+          ".write": false,
+          "$sensorId": {
+            ".write": false,
+            "reading": {
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && data.parent().exists() && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+              ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
+            },
+            "lastSeen": {
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && data.parent().exists() && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+              ".validate": "newData.isNumber()"
+            },
+            "updatedAt": {
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && data.parent().exists() && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+              ".validate": "newData.isNumber()"
+            }
+          }
         },
         "telemetryHistory": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
-          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
+          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+          ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
         },
         "devices": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false,
           "$deviceId": {
             ".write": false,
             "reportedState": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+              ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
             },
             "connection": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId",
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
               ".validate": "newData.val() === 'ONLINE' || newData.val() === 'OFFLINE' || newData.val() === 'UNKNOWN'"
             },
             "pendingCommandId": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "lastSeen": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId",
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
               ".validate": "newData.isNumber()"
             },
             "updatedAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId",
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
               ".validate": "newData.isNumber()"
             }
           }
         },
         "commands": {
           ".indexOn": ["deviceId", "status", "issuedAt", "issuedBy"],
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false,
           "$commandId": {
-            ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER' && data.child('issuedBy').val() === auth.uid))) || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+            ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER' && data.child('issuedBy').val() === auth.uid))) || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
             ".write": false,
             "status": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId",
-              ".validate": "(data.val() === 'PENDING' && (newData.val() === 'SENT' || newData.val() === 'FAILED' || newData.val() === 'EXPIRED' || newData.val() === 'TIMEOUT')) || (data.val() === 'SENT' && (newData.val() === 'SUCCESS' || newData.val() === 'FAILED' || newData.val() === 'TIMEOUT' || newData.val() === 'EXPIRED'))"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+              ".validate": "(data.val() === 'PENDING' && (newData.val() === 'SENT' || newData.val() === 'FAILED' || newData.val() === 'EXPIRED')) || (data.val() === 'SENT' && (newData.val() === 'SUCCESS' || newData.val() === 'FAILED' || newData.val() === 'TIMEOUT' || newData.val() === 'EXPIRED'))"
             },
             "sentAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "ackedAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "errorCode": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "resultState": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "updatedAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             }
           }
         },
         "faceUsers": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false,
           "$faceUserId": {
             ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')",
             "status": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "sampleCount": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "modelVersion": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "enrolledAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "pendingRequestId": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             },
             "updatedAt": {
-              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+              ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))"
             }
           }
         },
         "faceRequests": {
           ".indexOn": ["status", "createdAt"],
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN') || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN') || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false,
           "$requestId": {
             ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
@@ -142,15 +160,15 @@
         },
         "accessEvents": {
           ".indexOn": ["ts", "faceUserId"],
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false,
           "$eventId": {
-            ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && !data.exists()",
+            ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && !data.exists() && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
             ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
           }
         },
         "automation": {
-          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId))",
+          ".read": "auth != null && ((root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && (root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN' || root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'MEMBER')) || (auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))))",
           ".write": false
         },
         "notifications": {
@@ -179,9 +197,18 @@
         "systemEvents": {
           ".indexOn": ["ts", "level"],
           ".read": "auth != null && root.child('homes/' + $homeId + '/members/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/members/' + auth.uid + '/role').val() === 'ADMIN'",
-          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId"
+          ".write": "auth != null && auth.token.isGateway === true && auth.token.homeId === $homeId && (!root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid).exists() || (root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('homes/' + $homeId + '/gatewayRegistry/' + auth.uid + '/tokenVersion').val() === auth.token.tokenVersion))",
+          ".validate": "!newData.hasChild('image') && !newData.hasChild('photo') && !newData.hasChild('embedding') && !newData.hasChild('vector') && !newData.hasChild('template') && !newData.hasChild('faceData')"
         },
         "idempotency": {
+          ".read": false,
+          ".write": false
+        },
+        "gatewayRegistry": {
+          ".read": false,
+          ".write": false
+        },
+        "gatewayProvisioningCodes": {
           ".read": false,
           ".write": false
         }

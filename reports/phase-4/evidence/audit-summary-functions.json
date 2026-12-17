@@ -1,0 +1,13 @@
+{
+  "scope": "functions",
+  "status": "MEASURED",
+  "exit": 1,
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 9,
+    "high": 0,
+    "critical": 0,
+    "total": 9
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "measuredAt": "2026-12-17T07:14:02.824Z",
+  "environment": "Local Firebase Emulator Suite + MockIotGateway (ackDelayMs=30)",
+  "note": "Local emulator measurement only; NOT physical hardware latency.",
+  "sampleCount": 10,
+  "samplesMs": [
+    102,
+    95,
+    108,
+    111,
+    107,
+    111,
+    124,
+    125,
+    125,
+    107
+  ],
+  "minMs": 95,
+  "meanMs": 112,
+  "medianMs": 111,
+  "p95Ms": 125,
+  "maxMs": 125,
+  "adr016TargetP95Ms": 3000,
+  "withinLocalTarget": true
+}

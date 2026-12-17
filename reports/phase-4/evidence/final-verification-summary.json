@@ -1,0 +1,35 @@
+{
+  "scope": "simulator-only, Windows; final run only retested Python and Playwright demo",
+  "revision": "d8b5a21",
+  "tested_at_utc": "2026-12-17T07:30:53.4628164Z",
+  "test_file_git_blobs": {
+    "tests/e2e/foundation.spec.ts": "d330fc560ec3945cf6707b49611995612345d67b",
+    "tests/e2e/phase2_verification.spec.ts": "afdb54b88a9611045eb27f647f1e449e792071f4",
+    "tests/python/test_bridge_config_and_validation.py": "9ce2c7824366aa7dee5a367833c84a71357e9a5c",
+    "tests/python/test_command_lifecycle_and_simulator.py": "07586fbcd97e8b06175c6bb70c6b14e80eba22d6",
+    "tests/python/test_contracts_python.py": "ae2dd2dbfb9f9cce7173b07d16c0c2024384e9ad"
+  },
+  "python": {
+    "version": "Python 3.13.17",
+    "unittest_passed": 12,
+    "pytest_passed": 12,
+    "skipped": 0,
+    "valid_schema_subtests": 16
+  },
+  "demo": {
+    "build_exit": 0,
+    "playwright_expected": 13,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "prior_browser": {
+    "attempted": 100,
+    "passed": 100,
+    "p50_ms": 274,
+    "p95_ms": 357,
+    "max_ms": 577
+  },
+  "hardware": "BLOCKED",
+  "gate": "PENDING APPROVAL"
+}

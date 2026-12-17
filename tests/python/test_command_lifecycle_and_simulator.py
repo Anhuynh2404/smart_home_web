@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import sys
+import tempfile
+import unittest
 from typing import Any
 
 from gateway.cloud_bridge.command_lifecycle import CommandLifecycleManager
@@ -38,12 +41,10 @@ _SIM_PATH = (
 _SPEC = importlib.util.spec_from_file_location("mqtt_node_simulator", _SIM_PATH)
 assert _SPEC and _SPEC.loader
 _SIM_MOD = importlib.util.module_from_spec(_SPEC)
-import sys
 sys.modules[_SPEC.name] = _SIM_MOD
 _SPEC.loader.exec_module(_SIM_MOD)
 Esp32NodeLogic = _SIM_MOD.Esp32NodeLogic
 SimulatorConfig = _SIM_MOD.SimulatorConfig
-SimulatorFaults = _SIM_MOD.SimulatorFaults
 
 
 class FakeClock:
@@ -171,218 +172,291 @@ def _cmd_doc(command_id: str, device_id: str, power: str, version: int, now: int
     }
 
 
-def test_transport_puback_only_marks_sent_and_device_ack_marks_success(tmp_path: pathlib.Path) -> None:
-    clock, _, storage, rtdb, mqtt, _, commands, _, sim = _make_harness(tmp_path)
-    lamp_doc = {"deviceId": "lamp-01", "type": "LAMP", "nodeId": "node-esp32c3-01", "controllable": True}
-    cmd_id = "01JPHASE4TESTCMD0000000001"
+class TestCommandLifecycleAndSimulator(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_path = pathlib.Path(self._tmpdir.name)
 
-    assert commands.handle_pending_command(_cmd_doc(cmd_id, "lamp-01", "ON", 2, clock()), lamp_doc) == "DISPATCHED"
-    assert len(mqtt.published) == 1
-    _, mqtt_cmd, retain = mqtt.published[0]
-    assert retain is False
-    assert mqtt_cmd["expiresAt"] == clock() + 15000
-    assert mqtt_cmd["ttlMs"] == 15000
+    def tearDown(self) -> None:
+        self._tmpdir.cleanup()
 
-    # PUBACK -> SENT only (NO SUCCESS, NO reportedState power=ON)
-    rtdb.writes.clear()
-    assert commands.on_transport_ack(cmd_id) is True
-    assert any(p.endswith(f"/commands/{cmd_id}") and d["status"] == "SENT" for _, p, d in rtdb.writes)
-    assert not any(p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON" for _, p, d in rtdb.writes)
+    def test_transport_puback_only_marks_sent_and_device_ack_marks_success(self) -> None:
+        clock, _, storage, rtdb, mqtt, _, commands, _, sim = _make_harness(self.tmp_path)
+        try:
+            lamp_doc = {
+                "deviceId": "lamp-01",
+                "type": "LAMP",
+                "nodeId": "node-esp32c3-01",
+                "controllable": True,
+            }
+            cmd_id = "01JPHASE4TESTCMD0000000001"
 
-    # Simulator executes and produces application ACK
-    ack, state = sim.handle_command(mqtt_cmd, retain=False)
-    assert ack is not None and ack["result"] == "OK" and ack["state"]["power"] == "ON"
-    assert state is not None and state["devices"]["lamp-01"]["power"] == "ON"
-    assert sim.actuation_count["lamp-01"] == 1
+            self.assertEqual(
+                commands.handle_pending_command(_cmd_doc(cmd_id, "lamp-01", "ON", 2, clock()), lamp_doc),
+                "DISPATCHED",
+            )
+            self.assertEqual(len(mqtt.published), 1)
+            _, mqtt_cmd, retain = mqtt.published[0]
+            self.assertFalse(retain)
+            self.assertEqual(mqtt_cmd["expiresAt"], clock() + 15000)
+            self.assertEqual(mqtt_cmd["ttlMs"], 15000)
 
-    rtdb.writes.clear()
-    assert commands.on_device_ack("node-esp32c3-01", ack) == "SUCCESS"
-    assert any(p.endswith(f"/commands/{cmd_id}") and d["status"] == "SUCCESS" for _, p, d in rtdb.writes)
-    assert any(p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON" for _, p, d in rtdb.writes)
+            # PUBACK -> SENT only (NO SUCCESS, NO reportedState power=ON)
+            rtdb.writes.clear()
+            self.assertTrue(commands.on_transport_ack(cmd_id))
+            self.assertTrue(
+                any(p.endswith(f"/commands/{cmd_id}") and d["status"] == "SENT" for _, p, d in rtdb.writes)
+            )
+            self.assertFalse(
+                any(
+                    p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON"
+                    for _, p, d in rtdb.writes
+                )
+            )
 
-    # Duplicate MQTT delivery to simulator does NOT re-actuate (32-entry ring buffer, TC-017)
-    dup_ack, dup_state = sim.handle_command(mqtt_cmd, retain=False)
-    assert dup_ack is not None and dup_ack["result"] == "DUPLICATE"
-    assert dup_state is None
-    assert sim.actuation_count["lamp-01"] == 1
-    storage.close()
+            # Simulator executes and produces application ACK
+            ack, state = sim.handle_command(mqtt_cmd, retain=False)
+            self.assertIsNotNone(ack)
+            self.assertEqual(ack["result"], "OK")
+            self.assertEqual(ack["state"]["power"], "ON")
+            self.assertIsNotNone(state)
+            self.assertEqual(state["devices"]["lamp-01"]["power"], "ON")
+            self.assertEqual(sim.actuation_count["lamp-01"], 1)
+
+            rtdb.writes.clear()
+            self.assertEqual(commands.on_device_ack("node-esp32c3-01", ack), "SUCCESS")
+            self.assertTrue(
+                any(p.endswith(f"/commands/{cmd_id}") and d["status"] == "SUCCESS" for _, p, d in rtdb.writes)
+            )
+            self.assertTrue(
+                any(
+                    p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON"
+                    for _, p, d in rtdb.writes
+                )
+            )
+
+            # Duplicate MQTT delivery to simulator does NOT re-actuate (32-entry ring buffer, TC-017)
+            dup_ack, dup_state = sim.handle_command(mqtt_cmd, retain=False)
+            self.assertIsNotNone(dup_ack)
+            self.assertEqual(dup_ack["result"], "DUPLICATE")
+            self.assertIsNone(dup_state)
+            self.assertEqual(sim.actuation_count["lamp-01"], 1)
+        finally:
+            storage.close()
+
+    def test_timeout_late_ack_reconciliation_and_out_of_order_guard(self) -> None:
+        clock, _, storage, rtdb, mqtt, _, commands, _, sim = _make_harness(self.tmp_path)
+        try:
+            lamp_doc = {
+                "deviceId": "lamp-01",
+                "type": "LAMP",
+                "nodeId": "node-esp32c3-01",
+                "controllable": True,
+            }
+            cmd1 = "01JPHASE4TESTCMD0000000002"
+
+            commands.handle_pending_command(_cmd_doc(cmd1, "lamp-01", "ON", 2, clock()), lamp_doc)
+            commands.on_transport_ack(cmd1)
+            _, mqtt_cmd1, _ = mqtt.published[-1]
+
+            # Advance past ackDeadline (10s) -> TIMEOUT
+            clock.advance(10_500)
+            transitions = commands.sweep_in_flight()
+            self.assertIn((cmd1, "TIMEOUT"), transitions)
+
+            # Late ACK arrives after TIMEOUT: command stays TIMEOUT, reportedState reconciles (TC-055)
+            sim.faults.time_synced = False
+            ack1, _ = sim.handle_command(mqtt_cmd1, retain=False)
+            self.assertIsNotNone(ack1)
+            rtdb.writes.clear()
+            self.assertEqual(commands.on_device_ack("node-esp32c3-01", ack1), "LATE_ACK_RECONCILED")
+            self.assertFalse(any(p.endswith(f"/commands/{cmd1}") for _, p, _ in rtdb.writes))
+            self.assertTrue(
+                any(
+                    p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON"
+                    for _, p, d in rtdb.writes
+                )
+            )
+            self.assertTrue(any("/systemEvents/" in p and d["code"] == "LATE_ACK" for _, p, d in rtdb.writes))
+
+            # Out-of-order older version ACK must NOT overwrite newer reportedState (TC-055)
+            commands.set_known_ack_version("lamp-01", 5)
+            cmd_old = "01JPHASE4TESTCMD0000000003"
+            commands.handle_pending_command(_cmd_doc(cmd_old, "lamp-01", "OFF", 3, clock()), lamp_doc)
+            commands.on_transport_ack(cmd_old)
+            rtdb.writes.clear()
+            stale_ack = {
+                "schemaVersion": 1,
+                "commandId": cmd_old,
+                "deviceId": "lamp-01",
+                "result": "OK",
+                "errorCode": None,
+                "state": {"power": "OFF"},
+                "seq": 99,
+                "uptimeMs": 5000,
+            }
+            self.assertEqual(commands.on_device_ack("node-esp32c3-01", stale_ack), "OUT_OF_ORDER_ACK")
+            self.assertFalse(any(p.endswith("/devices/lamp-01") for _, p, _ in rtdb.writes))
+            self.assertTrue(
+                any("/systemEvents/" in p and d["code"] == "OUT_OF_ORDER_ACK" for _, p, d in rtdb.writes)
+            )
+        finally:
+            storage.close()
+
+    def test_expired_command_and_retained_cmd_never_execute(self) -> None:
+        clock, _, storage, _, _, _, commands, _, sim = _make_harness(self.tmp_path)
+        try:
+            lamp_doc = {
+                "deviceId": "lamp-01",
+                "type": "LAMP",
+                "nodeId": "node-esp32c3-01",
+                "controllable": True,
+            }
+
+            expired_doc = _cmd_doc("01JPHASE4TESTCMD0000000004", "lamp-01", "ON", 2, clock() - 20_000)
+            self.assertEqual(commands.handle_pending_command(expired_doc, lamp_doc), "EXPIRED")
+
+            ack, state = sim.handle_command(
+                {
+                    "schemaVersion": 1,
+                    "commandId": "01JPHASE4TESTCMD0000000005",
+                    "deviceId": "lamp-01",
+                    "action": "SET_POWER",
+                    "params": {"power": "ON"},
+                    "expiresAt": clock() - 1000,
+                    "ttlMs": 5000,
+                    "seq": 1,
+                },
+                retain=False,
+            )
+            self.assertIsNotNone(ack)
+            self.assertEqual(ack["result"], "FAILED")
+            self.assertEqual(ack["errorCode"], "EXPIRED_AT_NODE")
+            self.assertIsNone(state)
+            self.assertEqual(sim.devices["lamp-01"]["power"], "OFF")
+
+            # Simulator ignores retained cmd packet completely (ADR-018)
+            r_ack, r_state = sim.handle_command(
+                {
+                    "schemaVersion": 1,
+                    "commandId": "01JPHASE4TESTCMD0000000006",
+                    "deviceId": "lamp-01",
+                    "action": "SET_POWER",
+                    "params": {"power": "ON"},
+                    "expiresAt": clock() + 15000,
+                    "ttlMs": 15000,
+                    "seq": 2,
+                },
+                retain=True,
+            )
+            self.assertIsNone(r_ack)
+            self.assertIsNone(r_state)
+            self.assertEqual(sim.devices["lamp-01"]["power"], "OFF")
+        finally:
+            storage.close()
+
+    def test_presence_lwt_reboot_and_offline_fail_fast(self) -> None:
+        clock, _, storage, rtdb, _, presence, commands, _, sim = _make_harness(self.tmp_path)
+        try:
+            lamp_doc = {
+                "deviceId": "lamp-01",
+                "type": "LAMP",
+                "nodeId": "node-esp32c3-01",
+                "controllable": True,
+            }
+
+            presence.handle_node_status(
+                "node-esp32c3-01", {"schemaVersion": 1, "online": False}, retain=True
+            )
+            self.assertFalse(presence.is_node_online("node-esp32c3-01"))
+            self.assertEqual(
+                commands.handle_pending_command(
+                    _cmd_doc("01JPHASE4TESTCMD0000000007", "lamp-01", "ON", 2, clock()), lamp_doc
+                ),
+                "FAILED",
+            )
+
+            self.assertFalse(
+                presence.handle_node_state(
+                    "node-esp32c3-01",
+                    {"schemaVersion": 1, "seq": 1, "uptimeMs": 10, "devices": {"lamp-01": {"power": "ON"}}},
+                    retain=True,
+                )
+            )
+
+            sim.devices["lamp-01"]["power"] = "ON"
+            sim.reboot()
+            self.assertEqual(sim.devices["lamp-01"]["power"], "OFF")
+
+            rtdb.writes.clear()
+            presence.handle_node_status("node-esp32c3-01", sim.build_birth_payload(), retain=False)
+            self.assertTrue(
+                any(
+                    p.endswith("/devices/lamp-01")
+                    and d.get("reportedState", {}).get("power") == "UNKNOWN"
+                    for _, p, d in rtdb.writes
+                )
+            )
+
+            rtdb.writes.clear()
+            self.assertTrue(
+                presence.handle_node_state("node-esp32c3-01", sim.build_state_payload(), retain=True)
+            )
+            self.assertTrue(
+                any(
+                    p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "OFF"
+                    for _, p, d in rtdb.writes
+                )
+            )
+
+            clock.advance(31_000)
+            self.assertEqual(presence.check_heartbeat_timeouts(), ["node-esp32c3-01"])
+            self.assertFalse(presence.is_node_online("node-esp32c3-01"))
+        finally:
+            storage.close()
+
+    def test_telemetry_motion_clock_skew_and_offline_queue(self) -> None:
+        clock, _, storage, rtdb, _, _, _, telemetry, sim = _make_harness(self.tmp_path)
+        try:
+            rtdb.writes.clear()
+            outcomes = telemetry.handle_telemetry(
+                "node-esp32c3-01",
+                sim.build_telemetry_payload(temperature_c=26.8, humidity_pct=58.5, quality="VALID"),
+            )
+            self.assertEqual(outcomes, {"TEMPERATURE": "VALID", "HUMIDITY": "VALID"})
+            self.assertTrue(any("/telemetryHistory/raw/sensor-temp-01/" in p for _, p, _ in rtdb.writes))
+
+            rtdb.writes.clear()
+            bad = telemetry.handle_telemetry(
+                "node-esp32c3-01",
+                sim.build_telemetry_payload(temperature_c=150.0, humidity_pct=None, quality="INVALID"),
+            )
+            self.assertEqual(bad, {"TEMPERATURE": "INVALID", "HUMIDITY": "INVALID"})
+            self.assertFalse(any("/telemetryHistory/raw/" in p for _, p, _ in rtdb.writes))
+
+            rtdb.writes.clear()
+            sim.faults.clock_skew_ms = 12_000
+            telemetry.handle_motion("node-esp32c3-01", sim.build_motion_payload("MOTION"))
+            self.assertTrue(any("/telemetryHistory/motion/sensor-pir-01/" in p for _, p, _ in rtdb.writes))
+            self.assertTrue(
+                any("/systemEvents/" in p and d["code"] == "NODE_CLOCK_SKEW" for _, p, d in rtdb.writes)
+            )
+
+            small_store = BridgeStorage(str(self.tmp_path / "small.sqlite3"), max_event_queue=2)
+            try:
+                small_store.enqueue_event("t1", "PUT", "p/t1", {"v": 1}, PRIORITY_TELEMETRY, 1)
+                small_store.enqueue_event("s1", "PUT", "p/s1", {"v": 2}, PRIORITY_SECURITY, 2)
+                small_store.enqueue_event("s2", "PUT", "p/s2", {"v": 3}, PRIORITY_SECURITY, 3)
+                keys = [e.dedupe_key for e in small_store.peek_events(10)]
+                self.assertEqual(keys, ["s1", "s2"])
+                self.assertFalse(
+                    small_store.enqueue_event("t2", "PUT", "p/t2", {"v": 4}, PRIORITY_TELEMETRY, 4)
+                )
+            finally:
+                small_store.close()
+        finally:
+            storage.close()
 
 
-def test_timeout_late_ack_reconciliation_and_out_of_order_guard(tmp_path: pathlib.Path) -> None:
-    clock, _, storage, rtdb, mqtt, _, commands, _, sim = _make_harness(tmp_path)
-    lamp_doc = {"deviceId": "lamp-01", "type": "LAMP", "nodeId": "node-esp32c3-01", "controllable": True}
-    cmd1 = "01JPHASE4TESTCMD0000000002"
-
-    commands.handle_pending_command(_cmd_doc(cmd1, "lamp-01", "ON", 2, clock()), lamp_doc)
-    commands.on_transport_ack(cmd1)
-    _, mqtt_cmd1, _ = mqtt.published[-1]
-
-    # Advance past ackDeadline (10s) -> TIMEOUT
-    clock.advance(10_500)
-    transitions = commands.sweep_in_flight()
-    assert (cmd1, "TIMEOUT") in transitions
-
-    # Late ACK arrives after TIMEOUT: command stays TIMEOUT, reportedState reconciles (TC-055)
-    sim.faults.time_synced = False  # simulate node executed before expiry, ACK delayed in transit
-    ack1, _ = sim.handle_command(mqtt_cmd1, retain=False)
-    assert ack1 is not None
-    rtdb.writes.clear()
-    assert commands.on_device_ack("node-esp32c3-01", ack1) == "LATE_ACK_RECONCILED"
-    assert not any(p.endswith(f"/commands/{cmd1}") for _, p, _ in rtdb.writes)
-    assert any(p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "ON" for _, p, d in rtdb.writes)
-    assert any("/systemEvents/" in p and d["code"] == "LATE_ACK" for _, p, d in rtdb.writes)
-
-    # Out-of-order older version ACK must NOT overwrite newer reportedState (TC-055)
-    commands.set_known_ack_version("lamp-01", 5)
-    cmd_old = "01JPHASE4TESTCMD0000000003"
-    commands.handle_pending_command(_cmd_doc(cmd_old, "lamp-01", "OFF", 3, clock()), lamp_doc)
-    commands.on_transport_ack(cmd_old)
-    rtdb.writes.clear()
-    stale_ack = {
-        "schemaVersion": 1,
-        "commandId": cmd_old,
-        "deviceId": "lamp-01",
-        "result": "OK",
-        "errorCode": None,
-        "state": {"power": "OFF"},
-        "seq": 99,
-        "uptimeMs": 5000,
-    }
-    assert commands.on_device_ack("node-esp32c3-01", stale_ack) == "OUT_OF_ORDER_ACK"
-    assert not any(p.endswith("/devices/lamp-01") for _, p, _ in rtdb.writes)
-    assert any("/systemEvents/" in p and d["code"] == "OUT_OF_ORDER_ACK" for _, p, d in rtdb.writes)
-    storage.close()
-
-
-def test_expired_command_and_retained_cmd_never_execute(tmp_path: pathlib.Path) -> None:
-    clock, _, storage, _, _, _, commands, _, sim = _make_harness(tmp_path)
-    lamp_doc = {"deviceId": "lamp-01", "type": "LAMP", "nodeId": "node-esp32c3-01", "controllable": True}
-
-    # Bridge drops expired PENDING command without publishing to MQTT
-    expired_doc = _cmd_doc("01JPHASE4TESTCMD0000000004", "lamp-01", "ON", 2, clock() - 20_000)
-    assert commands.handle_pending_command(expired_doc, lamp_doc) == "EXPIRED"
-
-    # Simulator rejects delayed expired MQTT cmd (EXPIRED_AT_NODE)
-    ack, state = sim.handle_command(
-        {
-            "schemaVersion": 1,
-            "commandId": "01JPHASE4TESTCMD0000000005",
-            "deviceId": "lamp-01",
-            "action": "SET_POWER",
-            "params": {"power": "ON"},
-            "expiresAt": clock() - 1000,
-            "ttlMs": 5000,
-            "seq": 1,
-        },
-        retain=False,
-    )
-    assert ack is not None and ack["result"] == "FAILED" and ack["errorCode"] == "EXPIRED_AT_NODE"
-    assert state is None
-    assert sim.devices["lamp-01"]["power"] == "OFF"
-
-    # Simulator ignores retained cmd packet completely (ADR-018)
-    r_ack, r_state = sim.handle_command(
-        {
-            "schemaVersion": 1,
-            "commandId": "01JPHASE4TESTCMD0000000006",
-            "deviceId": "lamp-01",
-            "action": "SET_POWER",
-            "params": {"power": "ON"},
-            "expiresAt": clock() + 15000,
-            "ttlMs": 15000,
-            "seq": 2,
-        },
-        retain=True,
-    )
-    assert r_ack is None and r_state is None
-    assert sim.devices["lamp-01"]["power"] == "OFF"
-    storage.close()
-
-
-def test_presence_lwt_reboot_and_offline_fail_fast(tmp_path: pathlib.Path) -> None:
-    clock, _, storage, rtdb, _, presence, commands, _, sim = _make_harness(tmp_path)
-    lamp_doc = {"deviceId": "lamp-01", "type": "LAMP", "nodeId": "node-esp32c3-01", "controllable": True}
-
-    # LWT offline -> commands fail-fast DEVICE_OFFLINE
-    presence.handle_node_status("node-esp32c3-01", {"schemaVersion": 1, "online": False}, retain=True)
-    assert presence.is_node_online("node-esp32c3-01") is False
-    assert (
-        commands.handle_pending_command(_cmd_doc("01JPHASE4TESTCMD0000000007", "lamp-01", "ON", 2, clock()), lamp_doc)
-        == "FAILED"
-    )
-
-    # Stale retained state while offline is ignored
-    assert (
-        presence.handle_node_state(
-            "node-esp32c3-01",
-            {"schemaVersion": 1, "seq": 1, "uptimeMs": 10, "devices": {"lamp-01": {"power": "ON"}}},
-            retain=True,
-        )
-        is False
-    )
-
-    # Node reboots (ADR-018): outputs reset to OFF, birth sets UI UNKNOWN until fresh state arrives
-    sim.devices["lamp-01"]["power"] = "ON"
-    sim.reboot()
-    assert sim.devices["lamp-01"]["power"] == "OFF"
-
-    rtdb.writes.clear()
-    presence.handle_node_status("node-esp32c3-01", sim.build_birth_payload(), retain=False)
-    assert any(
-        p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "UNKNOWN"
-        for _, p, d in rtdb.writes
-    )
-
-    rtdb.writes.clear()
-    assert presence.handle_node_state("node-esp32c3-01", sim.build_state_payload(), retain=True) is True
-    assert any(
-        p.endswith("/devices/lamp-01") and d.get("reportedState", {}).get("power") == "OFF"
-        for _, p, d in rtdb.writes
-    )
-
-    # Heartbeat silence > 30s -> OFFLINE
-    clock.advance(31_000)
-    assert presence.check_heartbeat_timeouts() == ["node-esp32c3-01"]
-    assert presence.is_node_online("node-esp32c3-01") is False
-    storage.close()
-
-
-def test_telemetry_motion_clock_skew_and_offline_queue(tmp_path: pathlib.Path) -> None:
-    clock, _, storage, rtdb, _, _, _, telemetry, sim = _make_harness(tmp_path)
-
-    # Valid DHT22 reading stored in sensors & telemetryHistory/raw
-    rtdb.writes.clear()
-    outcomes = telemetry.handle_telemetry(
-        "node-esp32c3-01",
-        sim.build_telemetry_payload(temperature_c=26.8, humidity_pct=58.5, quality="VALID"),
-    )
-    assert outcomes == {"TEMPERATURE": "VALID", "HUMIDITY": "VALID"}
-    assert any("/telemetryHistory/raw/sensor-temp-01/" in p for _, p, _ in rtdb.writes)
-
-    # INVALID DHT22 reading stored with quality=INVALID and excluded from telemetryHistory/raw
-    rtdb.writes.clear()
-    bad = telemetry.handle_telemetry(
-        "node-esp32c3-01",
-        sim.build_telemetry_payload(temperature_c=150.0, humidity_pct=None, quality="INVALID"),
-    )
-    assert bad == {"TEMPERATURE": "INVALID", "HUMIDITY": "INVALID"}
-    assert not any("/telemetryHistory/raw/" in p for _, p, _ in rtdb.writes)
-
-    # Clock skew > 5s emits NODE_CLOCK_SKEW (TC-052)
-    rtdb.writes.clear()
-    sim.faults.clock_skew_ms = 12_000
-    telemetry.handle_motion("node-esp32c3-01", sim.build_motion_payload("MOTION"))
-    assert any("/telemetryHistory/motion/sensor-pir-01/" in p for _, p, _ in rtdb.writes)
-    assert any("/systemEvents/" in p and d["code"] == "NODE_CLOCK_SKEW" for _, p, d in rtdb.writes)
-
-    # Bounded SQLite queue drops oldest telemetry first, preserves security events (ADR-017)
-    small_store = BridgeStorage(str(tmp_path / "small.sqlite3"), max_event_queue=2)
-    small_store.enqueue_event("t1", "PUT", "p/t1", {"v": 1}, PRIORITY_TELEMETRY, 1)
-    small_store.enqueue_event("s1", "PUT", "p/s1", {"v": 2}, PRIORITY_SECURITY, 2)
-    small_store.enqueue_event("s2", "PUT", "p/s2", {"v": 3}, PRIORITY_SECURITY, 3)
-    keys = [e.dedupe_key for e in small_store.peek_events(10)]
-    assert keys == ["s1", "s2"]
-    # Telemetry cannot evict security events when queue is full
-    assert small_store.enqueue_event("t2", "PUT", "p/t2", {"v": 4}, PRIORITY_TELEMETRY, 4) is False
-    small_store.close()
-    storage.close()
+if __name__ == "__main__":
+    unittest.main()

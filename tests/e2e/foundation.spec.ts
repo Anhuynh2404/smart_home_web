@@ -88,10 +88,10 @@ test.describe('Phase 1 Foundation E2E & Visual Verification', () => {
 
     // Switch back to Light & English + persistence
     await page.getByRole('button', { name: /^Sáng$|^Light$/i }).click();
-    await page.getByRole('combobox', { name: /Ngôn ngữ|Language/i }).selectOption('en');
-    await expect(page.getByRole('heading', { name: 'System Overview' })).toBeVisible();
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByRole('heading', { name: /^Hello,/ })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'System Overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Hello,/ })).toBeVisible();
     await page.screenshot({ path: `${EVIDENCE_DIR}/09-english-interface.png`, fullPage: false });
 
     // Representative states screenshot (loading, empty, error, offline)

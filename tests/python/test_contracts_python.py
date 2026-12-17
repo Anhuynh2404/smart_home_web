@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import pathlib
-import pytest
+import unittest
+from typing import Any
 
 from gateway.cloud_bridge.validation import assert_no_biometric_keys
-
-jsonschema = pytest.importorskip("jsonschema")
-from jsonschema import Draft202012Validator  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCHEMAS_DIR = ROOT / "contracts" / "schemas"
@@ -35,26 +34,45 @@ SCHEMA_FILES = {
 }
 
 
-def _load_json(path: pathlib.Path) -> dict:
+def _load_json(path: pathlib.Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name,filename", list(SCHEMA_FILES.items()))
-def test_valid_fixtures_conform_and_have_no_biometric_keys(name: str, filename: str) -> None:
-    schema = _load_json(SCHEMAS_DIR / filename)
-    valid_fixtures = _load_json(FIXTURES_DIR / "valid.fixtures.json")
-    assert name in valid_fixtures
-    validator = Draft202012Validator(schema)
-    errors = list(validator.iter_errors(valid_fixtures[name]))
-    assert errors == [], f"Schema validation failed for {name}: {errors}"
-    assert_no_biometric_keys(valid_fixtures[name])
+def _get_validator_cls() -> Any:
+    try:
+        mod = importlib.import_module("jsonschema")
+        return getattr(mod, "Draft202012Validator")
+    except ModuleNotFoundError as exc:
+        raise unittest.SkipTest("jsonschema package not installed in active interpreter") from exc
 
 
-def test_invalid_fixtures_are_rejected() -> None:
-    invalid_fixtures = _load_json(FIXTURES_DIR / "invalid.fixtures.json")
-    for case_name, entry in invalid_fixtures.items():
-        schema_key = entry["schema"]
-        schema = _load_json(SCHEMAS_DIR / SCHEMA_FILES[schema_key])
-        validator = Draft202012Validator(schema)
-        errors = list(validator.iter_errors(entry["payload"]))
-        assert errors, f"Expected invalid fixture '{case_name}' to fail schema '{schema_key}'"
+class TestPythonSchemaContracts(unittest.TestCase):
+    def test_valid_fixtures_conform_and_have_no_biometric_keys(self) -> None:
+        validator_cls = _get_validator_cls()
+        valid_fixtures = _load_json(FIXTURES_DIR / "valid.fixtures.json")
+        for name, filename in SCHEMA_FILES.items():
+            with self.subTest(schema=name):
+                schema = _load_json(SCHEMAS_DIR / filename)
+                self.assertIn(name, valid_fixtures)
+                validator = validator_cls(schema)
+                errors = list(validator.iter_errors(valid_fixtures[name]))
+                self.assertEqual(errors, [], f"Schema validation failed for {name}: {errors}")
+                assert_no_biometric_keys(valid_fixtures[name])
+
+    def test_invalid_fixtures_are_rejected(self) -> None:
+        validator_cls = _get_validator_cls()
+        invalid_fixtures = _load_json(FIXTURES_DIR / "invalid.fixtures.json")
+        for case_name, entry in invalid_fixtures.items():
+            with self.subTest(case=case_name):
+                schema_key = entry["schema"]
+                schema = _load_json(SCHEMAS_DIR / SCHEMA_FILES[schema_key])
+                validator = validator_cls(schema)
+                errors = list(validator.iter_errors(entry["payload"]))
+                self.assertTrue(
+                    bool(errors),
+                    f"Expected invalid fixture '{case_name}' to fail schema '{schema_key}'",
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
